@@ -1,10 +1,10 @@
 {
   "ok": true,
   "repository": "Dougfisica/dougfisica.github.io",
-  "generated_at": "2026-12-04T20:54:59+00:00",
+  "generated_at": "2026-12-05T20:34:53+00:00",
   "first_run": false,
-  "new_count": 0,
-  "total_count": 3,
+  "new_count": 1,
+  "total_count": 4,
   "sources": [
     {
       "id": "hashimoto",
@@ -31,11 +31,26 @@
       "id": "ideal",
       "name": "Ideal Maringá Imóveis",
       "ok": true,
-      "count": 0,
+      "count": 1,
       "error": null
     }
   ],
-  "new_houses": [],
+  "new_houses": [
+    {
+      "id": "ideal:40720005208",
+      "source": "ideal",
+      "source_name": "Ideal Maringá Imóveis",
+      "code": "40720005208",
+      "category": "Casa",
+      "price": "2500",
+      "price_formatted": "R$ 2.500,00",
+      "address": "",
+      "neighborhood": "Jardim Marumbi",
+      "city": "Jandaia do Sul",
+      "url": "https://idealimoveismga.com.br/imovel/40720005208/locacao/casa-em-jandaia-do-sul/jardim-marumbi",
+      "image_url": "https://media.sub100.com.br/imoveis/407/40720005208/40720005208am.jpg?id=20261205050603"
+    }
+  ],
   "current_houses": [
     {
       "id": "jol:4387055",
@@ -64,6 +79,20 @@
       "city": "Jandaia do Sul",
       "url": "https://www.jolnegociosimobiliarios.com.br/imovel/4276738/casa-locacao-jandaia-do-sul-pr-centro",
       "image_url": "https://www.jolnegociosimobiliarios.com.br/imagens/imoveis/202606291040371636.jpeg"
+    },
+    {
+      "id": "ideal:40720005208",
+      "source": "ideal",
+      "source_name": "Ideal Maringá Imóveis",
+      "code": "40720005208",
+      "category": "Casa",
+      "price": "2500",
+      "price_formatted": "R$ 2.500,00",
+      "address": "",
+      "neighborhood": "Jardim Marumbi",
+      "city": "Jandaia do Sul",
+      "url": "https://idealimoveismga.com.br/imovel/40720005208/locacao/casa-em-jandaia-do-sul/jardim-marumbi",
+      "image_url": "https://media.sub100.com.br/imoveis/407/40720005208/40720005208am.jpg?id=20261205050603"
     },
     {
       "id": "jol:4268715",
