@@ -1,9 +1,9 @@
 {
   "ok": true,
   "repository": "Dougfisica/dougfisica.github.io",
-  "generated_at": "2026-12-05T20:34:53+00:00",
+  "generated_at": "2026-12-06T20:36:26+00:00",
   "first_run": false,
-  "new_count": 1,
+  "new_count": 0,
   "total_count": 4,
   "sources": [
     {
@@ -35,22 +35,7 @@
       "error": null
     }
   ],
-  "new_houses": [
-    {
-      "id": "ideal:40720005208",
-      "source": "ideal",
-      "source_name": "Ideal Maringá Imóveis",
-      "code": "40720005208",
-      "category": "Casa",
-      "price": "2500",
-      "price_formatted": "R$ 2.500,00",
-      "address": "",
-      "neighborhood": "Jardim Marumbi",
-      "city": "Jandaia do Sul",
-      "url": "https://idealimoveismga.com.br/imovel/40720005208/locacao/casa-em-jandaia-do-sul/jardim-marumbi",
-      "image_url": "https://media.sub100.com.br/imoveis/407/40720005208/40720005208am.jpg?id=20261205050603"
-    }
-  ],
+  "new_houses": [],
   "current_houses": [
     {
       "id": "jol:4387055",
@@ -92,7 +77,7 @@
       "neighborhood": "Jardim Marumbi",
       "city": "Jandaia do Sul",
       "url": "https://idealimoveismga.com.br/imovel/40720005208/locacao/casa-em-jandaia-do-sul/jardim-marumbi",
-      "image_url": "https://media.sub100.com.br/imoveis/407/40720005208/40720005208am.jpg?id=20261205050603"
+      "image_url": "https://media.sub100.com.br/imoveis/407/40720005208/40720005208am.jpg?id=20261206045552"
     },
     {
       "id": "jol:4268715",
