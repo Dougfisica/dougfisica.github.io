@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calendário Acadêmico completo da UFPR para 2027, com filtros e busca de eventos.">
+  <title>Calendário Acadêmico UFPR 2027</title>
+  <script>
+    try {
+      if (localStorage.getItem('ufprcal-theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {
+      // O calendário também funciona quando o navegador bloqueia o armazenamento.
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-canvas: #f8fafc;
+      --bg-surface: #fff;
+      --bg-glass: rgba(255, 255, 255, 0.85);
+      --ufpr-primary: #004a8f;
+      --ufpr-deep: #002d5a;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-subtle: #e2e8f0;
+      --border-control: #7a8a9f;
+      --bg-muted: #f1f5f9;
+      --segment-track: #e2e8f0;
+      --on-primary: #fff;
+      --hero-end: var(--ufpr-primary);
+      --info-bg: #eff7ff;
+      --weekend-ink: #92400e;
+      --weekend-bg: #fef3c7;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+      --font-body: Inter, system-ui, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #0b1120;
+      --bg-surface: #111827;
+      --bg-glass: rgba(17, 24, 39, 0.85);
+      --ufpr-primary: #38bdf8;
+      --ufpr-deep: #0f172a;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --border-subtle: #1e293b;
+      --border-control: #64748b;
+      --bg-muted: #1e293b;
+      --segment-track: #0b1120;
+      --on-primary: #0b1120;
+      --hero-end: #07547e;
+      --info-bg: #101f33;
+      --weekend-ink: #fde68a;
+      --weekend-bg: #42290f;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.23);
+    }
+
+    [data-type="iniciofim"] { --category-ink: #be185d; --category-bg: #fce7f3; }
+    [data-type="exames"] { --category-ink: #b91c1c; --category-bg: #fee2e2; }
+    [data-type="feriado"] { --category-ink: #b45309; --category-bg: #fef3c7; }
+    [data-type="matricula"] { --category-ink: #047857; --category-bg: #d1fae5; }
+    [data-type="nota"] { --category-ink: #6d28d9; --category-bg: #ede9fe; }
+    [data-type="trancamento"] { --category-ink: #475569; --category-bg: #f1f5f9; }
+    [data-type="evento"] { --category-ink: #0369a1; --category-bg: #e0f2fe; }
+    [data-type="prazo"] { --category-ink: #c2410c; --category-bg: #ffedd5; }
+
+    [data-theme="dark"] [data-type="iniciofim"] { --category-ink: #f9a8d4; --category-bg: #45152d; }
+    [data-theme="dark"] [data-type="exames"] { --category-ink: #fca5a5; --category-bg: #421c24; }
+    [data-theme="dark"] [data-type="feriado"] { --category-ink: #fcd34d; --category-bg: #42290f; }
+    [data-theme="dark"] [data-type="matricula"] { --category-ink: #6ee7b7; --category-bg: #12362d; }
+    [data-theme="dark"] [data-type="nota"] { --category-ink: #ddd6fe; --category-bg: #332253; }
+    [data-theme="dark"] [data-type="trancamento"] { --category-ink: #cbd5e1; --category-bg: #253247; }
+    [data-theme="dark"] [data-type="evento"] { --category-ink: #7dd3fc; --category-bg: #153449; }
+    [data-theme="dark"] [data-type="prazo"] { --category-ink: #fdba74; --category-bg: #422715; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font: 400 1rem/1.5 var(--font-body);
+    }
+
+    h1, h2, h3, h4, button, summary { font-family: var(--font-ui); }
+    h1, h2, h3, h4, p { margin: 0; }
+    button, input { font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible {
+      outline: 2px solid var(--ufpr-primary);
+      outline-offset: 3px;
+    }
+
+    .shell { width: calc(100% - 24px); max-width: 900px; margin-inline: auto; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .skip-link {
+      position: fixed;
+      z-index: 100;
+      inset: 8px auto auto 8px;
+      transform: translateY(-150%);
+      padding: 12px;
+      background: var(--bg-surface);
+      color: var(--ufpr-primary);
+      border-radius: 8px;
+    }
+
+    .skip-link:focus { transform: none; }
+    .icon {
+      display: inline-block;
+      flex: none;
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      margin-block: 12px 12px;
+      padding: 18px 18px 24px;
+      border-radius: 22px;
+      color: #fff;
+      background: linear-gradient(118deg, var(--ufpr-deep), var(--hero-end));
+      box-shadow: 0 12px 30px rgba(0, 45, 90, 0.13);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 100% 92%, rgba(56, 189, 248, 0.20), transparent 65%),
+        radial-gradient(ellipse at 86% -20%, rgba(147, 197, 253, 0.16), transparent 55%);
+    }
+
+    .hero-texture {
+      position: absolute;
+      z-index: -1;
+      top: 0;
+      right: 0;
+      width: min(70%, 610px);
+      height: 100%;
+      opacity: 0.25;
+      pointer-events: none;
+      mask-image: linear-gradient(to left, #000 10%, transparent 100%);
+    }
+
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .institution {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      font: 800 0.73rem/1.45 var(--font-ui);
+      letter-spacing: 0.09em;
+    }
+
+    .institution .icon { width: 16px; height: 16px; }
+    .hero h1 {
+      margin-top: 9px;
+      font-size: clamp(1.9rem, 6vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      line-height: 1.12;
+      text-wrap: balance;
+    }
+
+    .hero-subtitle { margin-top: 10px; color: #e0efff; font-size: 0.93rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 19px; }
+    .hero-action, .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 44px;
+      min-height: 44px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .hero-action {
+      padding: 0 12px;
+      border-radius: 10px;
+      font: 700 0.78rem/1.3 var(--font-ui);
+      text-decoration: none;
+    }
+
+    .theme-toggle { padding: 0; border-radius: 50%; }
+    [data-theme="light"] .theme-toggle .icon-sun,
+    [data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+    .hero :focus-visible { outline-color: #fff; }
+
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 8px 8px 4px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      background: var(--bg-glass);
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+
+    .control-groups { display: grid; gap: 6px; }
+    .segments {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--segment-track);
+    }
+
+    .segments::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 2px auto 2px 2px;
+      width: calc(50% - 2px);
+      border-radius: inherit;
+      background: var(--bg-surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      transition: transform var(--transition);
+    }
+
+    .segments[data-selected="second"]::before { transform: translateX(100%); }
+    .segments button {
+      min-height: 44px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .segments button[aria-pressed="true"] { color: var(--ufpr-primary); font-weight: 800; }
+    .segments button:focus-visible { outline-offset: -3px; }
+    .search-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .search-field {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      align-items: center;
+      gap: 7px;
+      padding-left: 10px;
+      border: 1px solid var(--border-control);
+      border-radius: 10px;
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .search-field:focus-within {
+      border-color: var(--ufpr-primary);
+      outline: 1px solid var(--ufpr-primary);
+    }
+
+    .search-field input {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0 5px 0 0;
+      background: transparent;
+      border: 0;
+      font: 400 1rem var(--font-body);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .search-field input::placeholder { color: var(--text-secondary); opacity: 1; font-size: 0.82rem; }
+    .search-field input::-webkit-search-cancel-button { appearance: none; }
+    .clear-search {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ufpr-primary);
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .clear-search:focus-visible { outline-offset: -3px; }
+    .results-count {
+      flex: none;
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .category-nav { position: relative; margin-top: 3px; }
+    .category-nav::before, .category-nav::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset-block: 4px;
+      width: 17px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+
+    .category-nav::before { left: 0; background: linear-gradient(to right, var(--bg-surface), transparent); }
+    .category-nav::after { right: 0; background: linear-gradient(to left, var(--bg-surface), transparent); }
+    .category-nav.can-scroll-left::before,
+    .category-nav.can-scroll-right::after { opacity: 1; }
+
+    .chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 3px 3px 4px;
+      white-space: nowrap;
+    }
+
+    .chips::-webkit-scrollbar { display: none; }
+    .chip-row { display: contents; }
+
+    .chip {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 9px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .chip::before {
+      content: "";
+      display: inline-block;
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--category-ink, var(--ufpr-primary));
+    }
+
+    .chip[aria-pressed="true"] {
+      border-color: var(--ufpr-primary);
+      background: var(--ufpr-primary);
+      color: var(--on-primary);
+    }
+
+    .chip[aria-pressed="true"]::before { background: currentColor; }
+    .chip:focus-visible { outline-offset: 1px; }
+    .main {
+      --controls-offset: 230px;
+      padding-block: 20px 44px;
+    }
+
+    .main, .main :is(button, summary) { scroll-margin-top: var(--controls-offset); }
+
+    .month + .month { margin-top: 23px; }
+    .month-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .month-heading::after { content: ""; height: 1px; flex: 1; background: var(--border-subtle); }
+    .month-count {
+      order: 1;
+      padding: 3px 8px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      background: var(--bg-surface);
+      font: 600 0.72rem/1.3 var(--font-body);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+      text-transform: none;
+      white-space: nowrap;
+    }
+
+    .month-events { display: grid; gap: 8px; }
+    .event {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1fr);
+      align-items: start;
+      gap: 11px;
+      padding: 11px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+      animation: fade-in-up var(--transition) both;
+    }
+
+    .event-date {
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 2px;
+      min-width: 76px;
+      min-height: 68px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-date time { display: grid; justify-items: center; gap: 2px; }
+    .day { font: 800 1.45rem/1 var(--font-ui); letter-spacing: -0.04em; }
+    .month-abbr, .date-year { color: var(--text-secondary); font: 800 0.66rem/1.25 var(--font-ui); }
+    .month-abbr { letter-spacing: 0.07em; }
+    .event-date .date-arrow { width: 12px; height: 12px; color: var(--text-secondary); }
+
+    .event-content { min-width: 0; overflow-wrap: anywhere; }
+    .event-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; margin-bottom: 5px; }
+    .category-pill, .weekday {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 25px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .category-pill { color: var(--category-ink); background: var(--category-bg); }
+    .category-pill .icon { width: 16px; height: 16px; }
+    .weekday { color: var(--text-secondary); background: var(--bg-muted); }
+    .weekday.is-weekend { color: var(--weekend-ink); background: var(--weekend-bg); }
+    .event-title { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
+    .event-desc { margin-top: 5px; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; }
+
+    .past {
+      margin-top: 20px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      background: var(--bg-surface);
+      box-shadow: var(--shadow);
+    }
+
+    #timeline[hidden] + .past { margin-top: 0; }
+    .past summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: inherit;
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.87rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .past summary::-webkit-details-marker { display: none; }
+    .past summary .icon { color: var(--text-secondary); transition: transform var(--transition); }
+    .past[open] summary .icon { transform: rotate(180deg); }
+    .past-content { padding: 3px 10px 12px; }
+    .past .event { opacity: 0.65; }
+    .past .event:focus-within { opacity: 1; }
+    .past .category-pill, .past .weekday, .past .event-desc, .past .month-abbr,
+    .past .date-year { color: var(--text-primary); }
+
+    .empty {
+      display: grid;
+      justify-items: center;
+      gap: 13px;
+      padding: 25px 14px 30px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      background: var(--bg-surface);
+      text-align: center;
+    }
+
+    .empty-illustration { width: min(100%, 152px); height: auto; color: var(--ufpr-primary); }
+    .empty h2 { font-size: 1.06rem; font-weight: 800; }
+    .reset-button {
+      min-height: 44px;
+      padding: 0 15px;
+      border: 1px solid var(--ufpr-primary);
+      border-radius: 10px;
+      background: var(--ufpr-primary);
+      color: var(--on-primary);
+      font-size: 0.85rem;
+      font-weight: 800;
+      transition: box-shadow var(--transition);
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(5px); }
+      to { transform: translateY(0); }
+    }
+
+    @media (hover: hover) {
+      .hero-action:hover, .theme-toggle:hover {
+        border-color: rgba(255, 255, 255, 0.62);
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      .chip:hover:not([aria-pressed="true"]) {
+        border-color: var(--category-ink, var(--ufpr-primary));
+        background: var(--category-bg, var(--info-bg));
+      }
+
+      .segments button:hover { color: var(--ufpr-primary); }
+      .event:hover { transform: translateY(-2px); box-shadow: 0 5px 16px rgba(0, 0, 0, 0.10); }
+      .clear-search:hover, .past summary:hover { background: var(--info-bg); }
+      .past .event:hover { opacity: 1; }
+      .reset-button:hover { box-shadow: inset 0 0 0 2px var(--on-primary); }
+    }
+
+    @media (min-width: 640px) {
+      .shell { width: calc(100% - 48px); }
+      .hero { margin-block: 20px 14px; padding: 22px 27px 27px; border-radius: 25px; }
+      .hero h1 { text-wrap: initial; }
+      .hero-subtitle { font-size: 1rem; }
+      .hero-action { padding-inline: 13px; font-size: 0.82rem; }
+      .controls { padding: 10px 13px 5px; }
+      .control-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .results-count { width: 88px; text-align: right; font-size: 0.83rem; }
+      .search-row { gap: 13px; }
+      .main { --controls-offset: 170px; padding-top: 24px; }
+      .event {
+        grid-template-columns: 80px minmax(0, 1fr);
+        align-items: center;
+        gap: 15px;
+        padding: 13px;
+      }
+
+      .past-content { padding: 3px 14px 14px; }
+    }
+
+    @media (min-width: 1025px) {
+      .hero { margin-top: 24px; padding: 25px 32px 30px; }
+      .hero h1 { margin-top: 11px; }
+      .chips { justify-content: center; flex-wrap: wrap; }
+      .chip { min-height: 36px; padding-inline: 10px; }
+      .category-nav::before, .category-nav::after { display: none; }
+      .event { padding-inline: 15px; }
+    }
+
+    @media (width < 640px), (width < 1025px) and (pointer: coarse) {
+      .category-nav::before, .category-nav::after { display: none; }
+      .chips {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        overflow: visible;
+      }
+
+      .chip-row { display: flex; gap: 4px; }
+      .chip-row .chip {
+        flex: 1 1 auto;
+        gap: 4px;
+        padding-inline: 4px;
+        font-size: clamp(0.69rem, 2.95vw, 0.76rem);
+      }
+
+      .chip::before { width: 6px; height: 6px; }
+      .main { --controls-offset: 222px; }
+    }
+
+    @media (width < 640px) {
+      .main { --controls-offset: 278px; }
+    }
+
+    @media (width < 400px) {
+      .chip-row { gap: 3px; }
+      .chip-row .chip { flex-direction: column; gap: 3px; padding-inline: 2px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .event:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#calendario">Pular para os eventos</a>
+  <header class="hero shell">
+    <svg class="hero-texture" width="620" height="280" viewBox="0 0 620 280" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="hero-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+          <path d="M30 0H0v30" fill="none" stroke="#93c5fd" stroke-opacity=".45"/>
+        </pattern>
+        <linearGradient id="hero-line" x2="1" y2="1" gradientUnits="objectBoundingBox">
+          <stop stop-color="#dbeafe"/>
+          <stop offset="1" stop-color="#38bdf8"/>
+        </linearGradient>
+      </defs>
+      <rect width="620" height="280" fill="url(#hero-grid)"/>
+      <g fill="none" stroke="url(#hero-line)">
+        <path d="M160 311C348 267 305 90 476 61c66-11 130 3 191-49"/>
+        <path d="M186 311C359 269 327 104 485 76c66-12 132 2 186-45"/>
+        <path d="M212 311C372 270 348 119 493 91c67-13 127 0 180-42"/>
+        <path d="M237 311C388 267 374 131 502 105c66-14 122 0 173-38"/>
+        <path d="M262 311C405 265 397 145 510 120c59-13 119 0 167-36"/>
+        <path d="M287 311C420 264 420 159 517 134c61-16 115 1 162-32"/>
+      </g>
+    </svg>
+    <div class="hero-top">
+      <span class="institution"><span data-icon="landmark"></span>UFPR · 2027</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Modo escuro" aria-pressed="false" title="Ativar modo escuro">
+        <span data-icon="moon"></span><span data-icon="sun"></span>
+      </button>
+    </div>
+    <h1>Calendário Acadêmico 2027</h1>
+    <p class="hero-subtitle">Calendário completo · Resolução nº 37/26 – CEPE</p>
+    <nav class="hero-actions" aria-label="Documentos do calendário">
+      <a class="hero-action" href="1s27%20Calend%C3%A1rio%20academico.pdf" download title="Resolução nº 37/26 – CEPE, retificada em 10/11/2026">
+        <span data-icon="file"></span>Baixar Resolução (PDF)
+      </a>
+      <a class="hero-action" href="#calendario">
+        <span data-icon="calendar"></span>Ver eventos do semestre
+      </a>
+    </nav>
+  </header>
+
+  <section class="controls shell" aria-label="Filtros do calendário">
+    <div class="control-groups">
+      <div class="segments" role="group" aria-label="Perfil" data-control="profile" data-selected="first">
+        <button type="button" data-value="aluno" aria-pressed="true">Aluno</button>
+        <button type="button" data-value="professor" aria-pressed="false">Professor</button>
+      </div>
+      <div class="segments" role="group" aria-label="Período" data-control="semester" data-selected="first">
+        <button type="button" data-value="1" aria-pressed="true">1º Semestre</button>
+        <button type="button" data-value="2" aria-pressed="false">2º Semestre</button>
+      </div>
+    </div>
+    <div class="search-row">
+      <div class="search-field" role="search" aria-label="Eventos do calendário">
+        <span data-icon="search"></span>
+        <label class="sr-only" for="search">Buscar eventos</label>
+        <input id="search" type="search" placeholder="Buscar por matrícula, feriado, mês..." autocomplete="off" aria-controls="calendario">
+        <button class="clear-search" id="clear-search" type="button" aria-label="Limpar busca" title="Limpar busca" hidden><span data-icon="close"></span></button>
+      </div>
+      <span class="results-count" id="results-count" aria-live="polite" aria-atomic="true"></span>
+    </div>
+    <nav class="category-nav" aria-label="Categorias de eventos">
+      <div class="chips" id="category-chips" data-control="type"></div>
+    </nav>
+  </section>
+
+  <main id="calendario" class="main shell" tabindex="-1" aria-label="Eventos do calendário">
+    <noscript><p>Ative o JavaScript para consultar, filtrar e exportar os eventos.</p></noscript>
+    <section id="timeline" aria-label="Linha do tempo" hidden></section>
+    <details class="past" id="past" hidden>
+      <summary><span id="past-label"></span><span data-icon="chevron"></span></summary>
+      <div class="past-content" id="past-content"></div>
+    </details>
+    <section class="empty" id="empty" aria-labelledby="empty-title" hidden>
+      <svg class="empty-illustration" width="152" height="126" viewBox="0 0 152 126" aria-hidden="true" focusable="false">
+        <circle cx="73" cy="62" r="57" fill="var(--info-bg)"/>
+        <path d="M18 77h8m-4-4v8m99-58h12m-6-6v12m-2 67h9m-4.5-4.5v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+        <rect x="33" y="25" width="71" height="68" rx="10" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2"/>
+        <path d="M33 45h71M51 20v12m34-12v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M48 58h8m10 0h8m10 0h6M48 70h8m10 0h8M48 82h8m10 0h8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>
+        <circle cx="100" cy="78" r="17" fill="var(--bg-surface)" stroke="currentColor" stroke-width="2.5"/>
+        <path d="m112 90 13 13m-34-25a9 9 0 0 1 9-9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <h2 id="empty-title">Nenhum evento encontrado para este filtro</h2>
+      <button class="reset-button" id="reset-filters" type="button">Limpar filtros</button>
+    </section>
+  </main>
+
+  <script>
+    const ufprcalEvents = [
+      {"date": "2027-01-01", "title": "Confraternização Universal", "desc": "Feriado.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-01-06", "endDate": "2027-03-05", "title": "Solicitação de destrancamento de curso", "desc": "Solicitação pelo discente no SIGA para o 1º semestre de 2027.", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-01-06", "title": "Destrancamento automático de curso", "desc": "Para discentes que completaram o período integral de trancamento.", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-01-08", "title": "Segunda avaliação final das disciplinas anuais de 2026", "desc": "Prazo final para realização.", "type": "exames", "semester": 1, "target": "ambos"},
+      {"date": "2027-01-12", "title": "Notas, conceitos e frequências da segunda avaliação final de 2026", "desc": "Prazo final para lançamento no Portal do Professor e consolidação das turmas anuais.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-01-12", "title": "Disponibilização de turmas para matrícula em 2027/1", "desc": "Prazo final para as coordenações disponibilizarem disciplinas e unidades curriculares anuais e semestrais.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-01-13", "endDate": "2027-04-16", "title": "Avaliação de Cursos e de Disciplinas de 2026/2", "desc": "Período de resposta à pesquisa.", "type": "evento", "semester": 1, "target": "aluno"},
+      {"date": "2027-01-18", "endDate": "2027-01-20", "title": "Processamento da oferta de turmas de 2027/1", "desc": "", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-01-21", "endDate": "2027-01-27", "title": "Solicitação de matrícula em 2027/1", "desc": "Solicitação pelo discente no SIGA para disciplinas e unidades curriculares anuais e semestrais.", "type": "matricula", "semester": 1, "target": "aluno"},
+      {"date": "2027-01-22", "title": "Feriado em Palotina", "desc": "Padroeiro do município.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-01-28", "endDate": "2027-01-29", "title": "Processamento de matrículas e preparação do ajuste", "desc": "Para veteranos, pela AGTIC.", "type": "matricula", "semester": 1, "target": "ambos"},
+      {"date": "2027-02-01", "endDate": "2027-02-03", "title": "Alteração de vagas nas turmas", "desc": "Pelas coordenações de curso.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-02-01", "endDate": "2027-02-03", "title": "Solicitação de ajuste de matrícula on-line", "desc": "Pelo discente no SIGA.", "type": "matricula", "semester": 1, "target": "aluno"},
+      {"date": "2027-02-01", "endDate": "2027-02-12", "title": "Solicitação de exame de aproveitamento de conhecimento", "desc": "No SIGA, para disciplinas e unidades curriculares anuais e semestrais.", "type": "exames", "semester": 1, "target": "aluno"},
+      {"date": "2027-02-01", "endDate": "2027-04-23", "title": "Solicitação de trancamento de curso", "desc": "No SIGA, para o 1º semestre de 2027.", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-02-01", "endDate": "2027-05-07", "title": "Registro dos trancamentos de curso", "desc": "Pelas coordenações, no SIGA, para as solicitações do 1º semestre de cursos anuais e semestrais.", "type": "trancamento", "semester": 1, "target": "professor"},
+      {"date": "2027-02-04", "endDate": "2027-02-05", "title": "Processamento de ajustes de matrícula on-line", "desc": "Para veteranos, pela AGTIC.", "type": "matricula", "semester": 1, "target": "ambos"},
+      {"date": "2027-02-08", "endDate": "2027-02-09", "title": "Carnaval", "desc": "Ponto facultativo.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-02-10", "title": "Quarta-feira de Cinzas", "desc": "", "type": "evento", "semester": 1, "target": "ambos"},
+      {"date": "2027-02-11", "endDate": "2027-03-12", "title": "Solicitação de ajuste de matrícula nas coordenações", "desc": "Conforme a programação de cada coordenação de curso.", "type": "matricula", "semester": 1, "target": "aluno"},
+      {"date": "2027-02-11", "endDate": "2027-03-24", "title": "Cadastro dos ajustes de matrícula", "desc": "Pelas coordenações de curso, no SIGA.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-02-12", "title": "Prazo final para solicitar exame de aproveitamento de conhecimento", "desc": "No SIGA, para disciplinas e unidades curriculares anuais e semestrais.", "type": "exames", "semester": 1, "target": "aluno"},
+      {"date": "2027-02-15", "endDate": "2027-03-05", "title": "Realização dos exames de aproveitamento de conhecimento", "desc": "Para disciplinas e unidades curriculares anuais e semestrais.", "type": "exames", "semester": 1, "target": "ambos"},
+      {"date": "2027-02-15", "endDate": "2027-02-26", "title": "Solicitação de dispensa de pré-requisito e correquisito", "desc": "Nas coordenações de curso, para o 1º semestre de 2027.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-02-15", "endDate": "2027-03-05", "title": "Deliberação sobre dispensa de pré-requisito e correquisito", "desc": "Pelos colegiados de curso, para o 1º semestre de 2027.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-02-15", "endDate": "2027-03-10", "title": "Registro dos resultados dos exames de aproveitamento", "desc": "Pelos departamentos, no SIGA, para disciplinas e unidades curriculares anuais e semestrais.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-02-22", "title": "Carga dos calouros no SIGA", "desc": "", "type": "matricula", "semester": 1, "target": "ambos"},
+      {"date": "2027-02-26", "title": "Inclusão de docentes nos projetos de extensão", "desc": "Prazo final para os coordenadores dos projetos vinculados a disciplinas com carga horária de extensão.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-03-01", "title": "Primeiro dia letivo do 1º semestre", "desc": "Para disciplinas e unidades curriculares anuais e semestrais.", "type": "iniciofim", "semester": 1, "target": "ambos"},
+      {"date": "2027-03-01", "endDate": "2027-03-03", "title": "Confirmação da matrícula e ocupação da vaga", "desc": "Para ingressantes em cursos anuais e semestrais no 1º semestre.", "type": "matricula", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-01", "endDate": "2027-03-04", "title": "Registro da confirmação de matrícula e ocupação da vaga", "desc": "Pelas coordenações, no SIGA, para ingressantes de cursos anuais e semestrais.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-03-01", "endDate": "2027-03-05", "title": "Recepção dos ingressantes do 1º semestre", "desc": "", "type": "evento", "semester": 1, "target": "ambos"},
+      {"date": "2027-03-01", "endDate": "2027-03-12", "title": "Solicitação de exames de adiantamento", "desc": "No SIGA, para disciplinas anuais e disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-01", "endDate": "2027-03-19", "title": "Solicitação de equivalência de disciplinas e unidades curriculares", "desc": "Para ingressantes no 1º semestre.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-01", "endDate": "2027-03-25", "title": "Deliberação de pedidos de equivalência", "desc": "Pelos colegiados de curso, para ingressantes no 1º semestre.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-03-01", "endDate": "2027-04-12", "title": "Registro das equivalências concedidas", "desc": "Pelas coordenações, no SIGA, para ingressantes no 1º semestre.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-03-05", "title": "Prazo final para solicitar destrancamento de curso", "desc": "No SIGA, para o 1º semestre.", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-05", "title": "Prazo final para deliberar sobre dispensa de pré-requisito e correquisito", "desc": "Pelos colegiados de curso, para o 1º semestre.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-03-12", "title": "Prazo final para solicitar ajuste de matrícula nas coordenações", "desc": "Conforme a programação de cada coordenação de curso.", "type": "matricula", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-12", "title": "Prazo final para preencher o Plano de Trabalho na Extensão", "desc": "Para disciplinas com carga horária de extensão.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-12", "title": "Prazo final para solicitar exames de adiantamento", "desc": "No SIGA, para disciplinas anuais e disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-13", "endDate": "2027-04-02", "title": "Solicitação de cancelamento de matrícula em disciplinas semestrais", "desc": "No SIGA, para disciplinas e unidades curriculares ofertadas no 1º semestre.", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-15", "endDate": "2027-04-16", "title": "Deliberação de pedidos de exames de adiantamento", "desc": "Pelos colegiados, para disciplinas anuais e disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 1, "target": "professor"},
+      {"date": "2027-03-19", "title": "Prazo final para solicitar equivalência", "desc": "Para ingressantes no 1º semestre.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-19", "title": "Feriado em Pontal do Paraná", "desc": "Padroeiro do município.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-03-22", "endDate": "2027-03-23", "title": "Solicitação de matrícula em disciplinas isoladas ou eletivas", "desc": "", "type": "matricula", "semester": 1, "target": "aluno"},
+      {"date": "2027-03-22", "endDate": "2027-03-24", "title": "Análise de pedidos de disciplinas isoladas ou eletivas", "desc": "Pelos departamentos, coordenações e COPAP.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-03-24", "title": "Prazo final para cadastrar ajustes de matrícula", "desc": "Pelas coordenações de curso, no SIGA.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-03-25", "title": "Prazo final para deliberar sobre equivalências", "desc": "Pelos colegiados de curso, para ingressantes no 1º semestre.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-03-25", "title": "Envio de processos de ajuste curricular à PROGRAP", "desc": "Prazo final para os colegiados, com previsão de início no 2º semestre de 2027.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-03-25", "title": "Aprovação do vínculo das disciplinas aos projetos de extensão", "desc": "Prazo final para os coordenadores dos projetos incluírem um orientador por disciplina no Sistema de Extensão.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-03-26", "title": "Paixão de Cristo", "desc": "Feriado.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-04-02", "title": "Prazo final para solicitar cancelamento de matrícula em disciplinas semestrais", "desc": "No SIGA, para disciplinas e unidades curriculares ofertadas no 1º semestre.", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-04-12", "title": "Prazo final para registrar equivalências concedidas", "desc": "Pelas coordenações, no SIGA, para ingressantes no 1º semestre.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-04-12", "endDate": "2027-05-26", "title": "Entrega de certificados de atividades formativas", "desc": "Na coordenação de curso, para integralização no 1º semestre.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-04-12", "endDate": "2027-06-18", "title": "Análise de certificados de atividades formativas", "desc": "Pelas comissões, para integralização no 1º semestre.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-04-16", "title": "Prazo final da Avaliação de Cursos e de Disciplinas de 2026/2", "desc": "Resposta dos discentes à pesquisa.", "type": "evento", "semester": 1, "target": "aluno"},
+      {"date": "2027-04-16", "title": "Prazo final para deliberar sobre exames de adiantamento", "desc": "Pelos colegiados de curso, para exames do 1º semestre.", "type": "exames", "semester": 1, "target": "professor"},
+      {"date": "2027-04-16", "title": "Encaminhamento de processos de colação de grau dos concluintes de 2026/2", "desc": "Prazo final para envio à COPAP pelas coordenações de curso.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-04-16", "title": "Envio da relação de concluintes que solicitaram permanência em curso", "desc": "Prazo final para as coordenações encaminharem à COPAP a relação dos discentes que concluíram o curso em 2026/2.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-04-19", "title": "Envio dos pedidos de exames de adiantamento aos departamentos", "desc": "Prazo final para as coordenações de curso.", "type": "exames", "semester": 1, "target": "professor"},
+      {"date": "2027-04-20", "endDate": "2027-04-30", "title": "Aplicação dos exames de adiantamento", "desc": "Pelos departamentos, para disciplinas anuais e disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 1, "target": "ambos"},
+      {"date": "2027-04-20", "endDate": "2027-05-14", "title": "Registro dos resultados dos exames de adiantamento", "desc": "Pelos departamentos, no SIGA, para exames do 1º semestre.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-04-21", "title": "Tiradentes", "desc": "Feriado.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-04-23", "title": "Prazo final para solicitar trancamento de curso", "desc": "No SIGA, para cursos anuais e semestrais no 1º semestre.", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-04-26", "endDate": "2027-05-21", "title": "Solicitação de permanência em curso para 2027/2", "desc": "Nas coordenações de curso.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-04-26", "endDate": "2027-06-04", "title": "Análise das solicitações de permanência em curso para 2027/2", "desc": "Pelos colegiados de curso.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-04-30", "title": "Prazo final para solicitar correções no histórico escolar", "desc": "Correções relativas a 2026/2. Solicitar nos departamentos, coordenações de curso ou unidades administrativas.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-04-30", "title": "Prazo final para solicitar cancelamento de matrícula em disciplinas anuais", "desc": "Nas coordenações de curso ou unidades administrativas.", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-04-30", "title": "Envio de processos de reformulação curricular à PROGRAP", "desc": "Prazo final para os colegiados, com previsão de início em 2028.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-05-01", "title": "Dia do Trabalho", "desc": "Feriado.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-05-03", "endDate": "2027-06-25", "title": "Oferta de disciplinas semestrais para 2027/2", "desc": "Pelas coordenações, com encaminhamento aos departamentos ou unidades administrativas.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-05-03", "endDate": "2027-07-02", "title": "Cadastro de docentes e ajustes na oferta de 2027/2", "desc": "Pelos departamentos ou unidades administrativas, com tramitação das disciplinas e unidades curriculares.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-05-07", "title": "Prazo final para inativar turmas sem matrícula", "desc": "Pelos departamentos, no SIGA.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-05-07", "title": "Prazo final para registrar trancamentos de curso", "desc": "Pelas coordenações, no SIGA, para solicitações de cursos anuais e semestrais do 1º semestre.", "type": "trancamento", "semester": 1, "target": "professor"},
+      {"date": "2027-05-07", "title": "Prazo final para cadastro de matrícula em Mobilidade Acadêmica", "desc": "Pelo ERI, para discentes com saída prevista em 2027/1.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-05-12", "endDate": "2027-05-14", "title": "Efetivação do cancelamento de registro acadêmico por falta de matrícula", "desc": "Para discentes que deixaram de efetuar matrícula em disciplinas e unidades curriculares ofertadas em 2027/1.", "type": "trancamento", "semester": 1, "target": "ambos"},
+      {"date": "2027-05-14", "title": "Prazo final para registrar resultados dos exames de adiantamento", "desc": "Pelos departamentos, no SIGA, para exames do 1º semestre.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-05-21", "title": "Prazo final para solicitar permanência em curso para 2027/2", "desc": "Nas coordenações de curso.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-05-26", "title": "Prazo final para entregar certificados de atividades formativas", "desc": "Na coordenação de curso, para integralização no 1º semestre.", "type": "prazo", "semester": 1, "target": "aluno"},
+      {"date": "2027-05-26", "title": "Envio de processos de reformulação curricular à PROGRAP", "desc": "Prazo final de 26/05 para os colegiados, com previsão de início em 2028. A resolução também lista um prazo em 30/04.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-05-27", "title": "Corpus Christi", "desc": "Feriado.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-05-31", "endDate": "2027-07-13", "title": "Lançamento das atividades formativas no histórico escolar", "desc": "Para discentes que integralizaram todas as disciplinas da matriz curricular em 2027/1.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-06-03", "endDate": "2027-06-06", "title": "Feira de Cursos e Profissões — Universo UFPR", "desc": "Durante a feira ficam vedadas as atividades avaliativas nos cursos de graduação e de educação profissional da UFPR.", "type": "evento", "semester": 1, "target": "ambos"},
+      {"date": "2027-06-04", "title": "Prazo final para analisar pedidos de permanência em curso para 2027/2", "desc": "Pelos colegiados de curso.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-06-12", "title": "Feriado em Matinhos", "desc": "Aniversário do município.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-06-18", "title": "Prazo final para analisar certificados de atividades formativas", "desc": "Pelas comissões, para o 1º semestre.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-06-21", "endDate": "2027-07-13", "title": "Lançamento da creditação das horas de extensão", "desc": "Pelos docentes, para consolidar turmas semestrais de 2027/1.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-06-21", "endDate": "2027-07-13", "title": "Lançamento de notas, conceitos e frequências", "desc": "Pelos docentes no SIGA, para consolidar turmas semestrais de 2027/1.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-06-24", "title": "Feriado em Jandaia do Sul", "desc": "Padroeiro do município.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-06-25", "title": "Prazo final para oferta de disciplinas semestrais de 2027/2", "desc": "Pelas coordenações, com encaminhamento aos departamentos ou unidades administrativas.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-06-28", "endDate": "2027-07-16", "title": "Período Especial 2027/1 — ajuste de matrículas", "desc": "", "type": "matricula", "semester": 1, "target": "aluno"},
+      {"date": "2027-06-29", "title": "Feriado em Matinhos", "desc": "Padroeiro do município.", "type": "feriado", "semester": 1, "target": "ambos"},
+      {"date": "2027-07-01", "title": "Prazo final para pedir correções excepcionais de matrícula", "desc": "As coordenações e unidades administrativas encaminham os pedidos à COPAP para disciplinas semestrais de 2027/1 em cursos semestrais.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-07-02", "title": "Prazo final para cadastrar docentes e ajustar a oferta de 2027/2", "desc": "Os departamentos ou unidades administrativas tramitam as disciplinas e unidades curriculares ofertadas.", "type": "matricula", "semester": 1, "target": "professor"},
+      {"date": "2027-07-02", "title": "Período Especial 2027/1 — envio de processos à COPAP", "desc": "Prazo final para as coordenações de curso.", "type": "prazo", "semester": 1, "target": "professor"},
+      {"date": "2027-07-03", "title": "Último dia letivo do 1º semestre", "desc": "Para disciplinas e unidades curriculares dos cursos semestrais.", "type": "iniciofim", "semester": 1, "target": "ambos"},
+      {"date": "2027-07-05", "endDate": "2027-07-09", "title": "Exames finais do 1º semestre", "desc": "Para disciplinas e unidades curriculares semestrais dos cursos semestrais.", "type": "exames", "semester": 1, "target": "ambos"},
+      {"date": "2027-07-05", "endDate": "2027-07-30", "title": "Período Especial 2027/1 — aulas", "desc": "Para cursos semestrais.", "type": "iniciofim", "semester": 1, "target": "ambos"},
+      {"date": "2027-07-05", "endDate": "2027-07-23", "title": "Período Especial 2027/1 — cancelamento de matrícula", "desc": "", "type": "trancamento", "semester": 1, "target": "aluno"},
+      {"date": "2027-07-09", "title": "Último dia letivo do 1º semestre do curso Técnico em Petróleo e Gás", "desc": "Curso integrado ao Ensino Médio.", "type": "iniciofim", "semester": 1, "target": "ambos"},
+      {"date": "2027-07-12", "endDate": "2027-09-17", "title": "Avaliação de Disciplinas de 2027/1", "desc": "Período de resposta à pesquisa.", "type": "evento", "semester": 1, "target": "aluno"},
+      {"date": "2027-07-13", "title": "Prazo final para lançar notas, conceitos e frequências", "desc": "No SIGA, para consolidar as turmas semestrais de 2027/1.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-07-13", "title": "Prazo final para lançar atividades formativas no histórico escolar", "desc": "Para discentes que integralizaram todas as disciplinas da matriz curricular em 2027/1.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-07-13", "title": "Prazo final para lançar a creditação das horas de extensão", "desc": "Pelos docentes, para consolidar turmas semestrais de 2027/1.", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-07-14", "endDate": "2027-07-16", "title": "Efetivação do cancelamento de registro acadêmico por reprovação por frequência", "desc": "Para discentes de cursos semestrais reprovados por frequência em todas as disciplinas em que se matricularam por dois ou mais semestres consecutivos, sem justificativa válida.", "type": "trancamento", "semester": 1, "target": "ambos"},
+      {"date": "2027-07-26", "endDate": "2027-08-06", "title": "Período Especial 2027/1 — lançamento de notas", "desc": "", "type": "nota", "semester": 1, "target": "professor"},
+      {"date": "2027-09-17", "title": "Prazo final da Avaliação de Disciplinas de 2027/1", "desc": "Resposta dos discentes à pesquisa.", "type": "evento", "semester": 1, "target": "aluno"},
+      {"date": "2027-07-12", "title": "Destrancamento automático de curso", "desc": "Para discentes que completaram o período integral de trancamento.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2027-07-13", "title": "Disponibilização de turmas para matrícula em 2027/2", "desc": "Prazo final para as coordenações disponibilizarem disciplinas e unidades curriculares semestrais.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-07-14", "endDate": "2027-07-16", "title": "Processamento da oferta de turmas de 2027/2", "desc": "", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-07-19", "endDate": "2027-07-21", "title": "Solicitação de matrícula em 2027/2", "desc": "Pelo discente no SIGA, para disciplinas e unidades curriculares semestrais.", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2027-07-19", "endDate": "2027-07-23", "title": "Solicitação de exame de aproveitamento de conhecimento", "desc": "No SIGA, para disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 2, "target": "aluno"},
+      {"date": "2027-07-19", "endDate": "2027-07-30", "title": "Solicitação de dispensa de pré-requisito e correquisito", "desc": "Nas coordenações de curso, para 2027/2.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-07-19", "endDate": "2027-08-06", "title": "Solicitação de destrancamento de curso", "desc": "No SIGA, para 2027/2.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2027-07-19", "endDate": "2027-08-06", "title": "Deliberação sobre dispensa de pré-requisito e correquisito", "desc": "Pelos colegiados de curso, para 2027/2.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-07-19", "endDate": "2027-09-24", "title": "Solicitação de trancamento de curso", "desc": "No SIGA, para cursos anuais e semestrais, referente a 2027/2.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2027-07-19", "endDate": "2027-10-08", "title": "Registro dos trancamentos de curso", "desc": "Pelas coordenações, no SIGA, para as solicitações de 2027/2.", "type": "trancamento", "semester": 2, "target": "professor"},
+      {"date": "2027-07-22", "endDate": "2027-07-23", "title": "Processamento de matrículas e preparação do ajuste", "desc": "Para veteranos, pela AGTIC.", "type": "matricula", "semester": 2, "target": "ambos"},
+      {"date": "2027-07-25", "title": "Feriado em Palotina", "desc": "Aniversário do município.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-07-26", "endDate": "2027-07-27", "title": "Alteração de vagas nas turmas", "desc": "Pelas coordenações de curso.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-07-26", "endDate": "2027-07-27", "title": "Solicitação de ajuste de matrícula on-line", "desc": "Pelo discente no SIGA.", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2027-07-26", "endDate": "2027-08-06", "title": "Realização dos exames de aproveitamento de conhecimento", "desc": "Para disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 2, "target": "ambos"},
+      {"date": "2027-07-26", "endDate": "2027-08-11", "title": "Registro dos resultados dos exames de aproveitamento", "desc": "Pelos departamentos, no SIGA, para disciplinas e unidades curriculares semestrais.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-07-28", "title": "Processamento dos ajustes de matrícula on-line", "desc": "Para veteranos, pela AGTIC.", "type": "matricula", "semester": 2, "target": "ambos"},
+      {"date": "2027-07-29", "endDate": "2027-08-13", "title": "Solicitação de ajuste de matrícula nas coordenações", "desc": "Conforme a programação de cada coordenação de curso.", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2027-07-29", "endDate": "2027-08-25", "title": "Cadastro dos ajustes de matrícula", "desc": "Pelas coordenações de curso, no SIGA.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-07-30", "title": "Inclusão de docentes nos projetos de extensão", "desc": "Prazo final para os coordenadores dos projetos vinculados a disciplinas com carga horária de extensão.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-08-02", "title": "Primeiro dia letivo do 2º semestre", "desc": "Para disciplinas e unidades curriculares dos cursos semestrais.", "type": "iniciofim", "semester": 2, "target": "ambos"},
+      {"date": "2027-08-02", "endDate": "2027-08-04", "title": "Confirmação da matrícula e ocupação da vaga", "desc": "Para ingressantes de cursos anuais e semestrais no 2º semestre.", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-02", "endDate": "2027-08-05", "title": "Registro da confirmação de matrícula e ocupação da vaga", "desc": "Pelas coordenações, no SIGA, para ingressantes de cursos anuais e semestrais.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-08-02", "endDate": "2027-08-06", "title": "Recepção dos ingressantes do 2º semestre", "desc": "", "type": "evento", "semester": 2, "target": "ambos"},
+      {"date": "2027-08-02", "endDate": "2027-08-13", "title": "Solicitação de exames de adiantamento", "desc": "No SIGA, para disciplinas anuais e disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-02", "endDate": "2027-08-20", "title": "Solicitação de equivalência de disciplinas e unidades curriculares", "desc": "Para ingressantes no 1º e no 2º semestre de 2027.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-02", "endDate": "2027-09-10", "title": "Deliberação de pedidos de equivalência", "desc": "Pelos colegiados, para ingressantes no 1º e no 2º semestre de 2027.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-08-02", "endDate": "2027-10-01", "title": "Registro das equivalências concedidas", "desc": "Pelas coordenações, no SIGA, para ingressantes no 1º e no 2º semestre de 2027.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-08-06", "title": "Prazo final para solicitar destrancamento de curso", "desc": "No SIGA, para 2027/2.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-06", "title": "Prazo final para deliberar sobre dispensa de pré-requisito e correquisito", "desc": "Pelos colegiados de curso, para 2027/2.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-08-13", "title": "Prazo final para solicitar ajuste de matrícula nas coordenações", "desc": "Conforme a programação de cada coordenação de curso.", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-13", "title": "Prazo final para solicitar exames de adiantamento", "desc": "No SIGA, para disciplinas anuais e disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-13", "title": "Prazo final para preencher o Plano de Trabalho na Extensão", "desc": "Para disciplinas com carga horária de extensão.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-14", "endDate": "2027-09-03", "title": "Solicitação de cancelamento de matrícula em disciplinas semestrais", "desc": "No SIGA, para disciplinas e unidades curriculares ofertadas em 2027/2.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-16", "endDate": "2027-09-03", "title": "Deliberação de pedidos de exames de adiantamento", "desc": "Pelos colegiados, para disciplinas anuais e disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 2, "target": "professor"},
+      {"date": "2027-08-20", "title": "Prazo final para solicitar equivalência", "desc": "Para ingressantes no 1º e no 2º semestre de 2027.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-23", "endDate": "2027-08-24", "title": "Solicitação de matrícula em disciplinas isoladas ou eletivas", "desc": "", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2027-08-23", "endDate": "2027-08-25", "title": "Análise de pedidos de disciplinas isoladas ou eletivas", "desc": "Pelos departamentos, coordenações e COPAP.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-08-25", "title": "Prazo final para cadastrar ajustes de matrícula", "desc": "Pelas coordenações de curso, no SIGA.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-08-27", "title": "Aprovação do vínculo das disciplinas aos projetos de extensão", "desc": "Prazo final para os coordenadores dos projetos incluírem um orientador por disciplina no Sistema de Extensão.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-08-27", "title": "Envio de processos de ajuste curricular à PROGRAP", "desc": "Prazo final para os colegiados, com previsão de início em 2028/1.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-09-03", "title": "Prazo final para deliberar sobre exames de adiantamento", "desc": "Pelos colegiados de curso, para exames de 2027/2.", "type": "exames", "semester": 2, "target": "professor"},
+      {"date": "2027-09-03", "title": "Prazo final para solicitar cancelamento de matrícula em disciplinas semestrais", "desc": "No SIGA, para disciplinas e unidades curriculares ofertadas em 2027/2.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2027-09-07", "title": "Independência do Brasil", "desc": "Feriado.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-09-08", "title": "Feriado em Curitiba", "desc": "Padroeira do município.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-09-09", "title": "Envio dos pedidos de exames de adiantamento aos departamentos", "desc": "Prazo final para as coordenações de curso.", "type": "exames", "semester": 2, "target": "professor"},
+      {"date": "2027-09-09", "endDate": "2027-09-24", "title": "Aplicação dos exames de adiantamento", "desc": "Pelos departamentos, para disciplinas anuais e disciplinas e unidades curriculares semestrais.", "type": "exames", "semester": 2, "target": "ambos"},
+      {"date": "2027-09-09", "endDate": "2027-10-08", "title": "Registro dos resultados dos exames de adiantamento", "desc": "Pelos departamentos, no SIGA, para exames de 2027/2.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-09-10", "title": "Prazo final para deliberar sobre equivalências", "desc": "Pelos colegiados de curso, para ingressantes no 1º e no 2º semestre de 2027.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-09-10", "title": "Encaminhamento de processos de colação de grau dos concluintes de 2027/1", "desc": "Prazo final para envio à COPAP pelas coordenações de curso.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-09-10", "title": "Envio da relação de concluintes que solicitaram permanência em curso", "desc": "Prazo final para as coordenações encaminharem à COPAP a relação dos discentes que concluíram o curso em 2027/1.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-09-13", "endDate": "2027-10-27", "title": "Entrega de certificados de atividades formativas", "desc": "Na coordenação de curso, para integralização em 2027/2.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-09-13", "endDate": "2027-11-19", "title": "Análise de certificados de atividades formativas", "desc": "Pelas comissões, para integralização em 2027/2.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-09-24", "title": "Prazo final para solicitar trancamento de curso", "desc": "No SIGA, para 2027/2.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2027-09-27", "endDate": "2027-10-22", "title": "Solicitação de permanência em curso para 2028/1", "desc": "Nas coordenações de curso.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-09-27", "endDate": "2027-11-05", "title": "Análise das solicitações de permanência em curso para 2028/1", "desc": "Pelos colegiados de curso.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-10-01", "title": "Prazo final para solicitar correções no histórico escolar", "desc": "Correções relativas a 2027/1. Solicitar nos departamentos, coordenações de curso ou unidades administrativas.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-10-01", "title": "Prazo final para registrar equivalências concedidas", "desc": "Pelas coordenações, no SIGA, para ingressantes no 1º e no 2º semestre de 2027.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-10-08", "title": "Prazo final para inativar turmas sem matrícula", "desc": "Pelos departamentos, no SIGA.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-10-08", "title": "Prazo final para registrar resultados dos exames de adiantamento", "desc": "Pelos departamentos, no SIGA, para exames de 2027/2.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-10-08", "title": "Prazo final para cadastro de matrícula em Mobilidade Acadêmica", "desc": "Pelo ERI, para discentes com saída prevista em 2027/2.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-10-08", "title": "Prazo final para registrar trancamentos de curso", "desc": "Pelas coordenações, no SIGA, para solicitações de 2027/2.", "type": "trancamento", "semester": 2, "target": "professor"},
+      {"date": "2027-10-12", "title": "Nossa Senhora Aparecida", "desc": "Feriado.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-10-13", "endDate": "2027-10-15", "title": "Efetivação do cancelamento de registro acadêmico por falta de matrícula", "desc": "Para discentes que deixaram de efetuar matrícula em disciplinas e unidades curriculares ofertadas em 2027/2.", "type": "trancamento", "semester": 2, "target": "ambos"},
+      {"date": "2027-10-18", "endDate": "2027-12-23", "title": "Oferta de disciplinas e unidades curriculares semestrais", "desc": "Pelas coordenações, com encaminhamento aos departamentos ou unidades administrativas. A resolução menciona 2027/2 neste período e 2028/1 no prazo final de 23/12.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-10-18", "endDate": "2027-12-30", "title": "Cadastro de docentes e ajustes na oferta de disciplinas", "desc": "Pelos departamentos ou unidades administrativas, com devolução às coordenações. A resolução menciona 2027/2 neste período e 2028/1 no prazo final de 30/12.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-10-18", "endDate": "2027-10-22", "title": "Festival da UFPR da Ciência, Cultura e Inovação — SIEPE", "desc": "A resolução veda atividades acadêmicas regulares em sala de aula, laboratório ou campo durante o evento, com exceção dos programas de pós-graduação que seguem calendários próprios.", "type": "evento", "semester": 2, "target": "ambos"},
+      {"date": "2027-10-22", "title": "Prazo final para solicitar permanência em curso para 2028/1", "desc": "Nas coordenações de curso.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-10-27", "title": "Prazo final para entregar certificados de atividades formativas", "desc": "Na coordenação de curso, para integralização em 2027/2.", "type": "prazo", "semester": 2, "target": "aluno"},
+      {"date": "2027-10-28", "title": "Dia do Servidor Público", "desc": "Ponto facultativo.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-10-29", "title": "Envio de processos de implantação de currículos para novos cursos", "desc": "Prazo final para os colegiados encaminharem à PROGRAP, com previsão de início em 2028.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-11-01", "endDate": "2027-12-31", "title": "Lançamento das atividades formativas no histórico escolar", "desc": "Para discentes que integralizaram todas as disciplinas da matriz curricular em 2027/2.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-11-02", "title": "Finados", "desc": "Feriado.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-11-05", "title": "Prazo final para analisar pedidos de permanência em curso para 2028/1", "desc": "Pelos colegiados de curso.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-11-06", "title": "Recesso acadêmico nas dependências usadas pelo Núcleo de Concursos", "desc": "Para preparação e realização do Processo Seletivo.", "type": "evento", "semester": 2, "target": "ambos"},
+      {"date": "2027-11-07", "title": "Processo Seletivo UFPR 2027/2028", "desc": "", "type": "evento", "semester": 2, "target": "ambos"},
+      {"date": "2027-11-15", "title": "Proclamação da República", "desc": "Feriado.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-11-19", "title": "Prazo final para analisar certificados de atividades formativas", "desc": "Pelas comissões, para 2027/2.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-11-20", "title": "Dia Nacional de Zumbi e da Consciência Negra", "desc": "Feriado.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-11-23", "endDate": "2027-12-31", "title": "Lançamento da creditação das horas de extensão", "desc": "Pelos docentes, para consolidar turmas semestrais de 2027/2.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-11-23", "endDate": "2027-12-31", "title": "Lançamento de notas, conceitos e frequências", "desc": "Pelos docentes no SIGA, para consolidar turmas semestrais de 2027/2.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-11-30", "endDate": "2028-01-15", "title": "Período Especial 2027/2 — ajuste de matrículas", "desc": "", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2027-12-01", "title": "Prazo final para pedir correções excepcionais de matrícula", "desc": "Envio à COPAP pelas coordenações e unidades administrativas. A resolução cita disciplinas anuais de 2026 e disciplinas e unidades curriculares semestrais de 2027/2.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-12-02", "endDate": "2028-02-26", "title": "Período Especial do 2º semestre letivo", "desc": "Período geral para cursos semestrais e anuais. As datas das aulas e das demais etapas constam em entradas próprias.", "type": "evento", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-03", "title": "Período Especial 2027/2 — envio de processos à COPAP", "desc": "Prazo final para as coordenações de curso.", "type": "prazo", "semester": 2, "target": "professor"},
+      {"date": "2027-12-04", "title": "Último dia letivo do 2º semestre", "desc": "Para disciplinas e unidades curriculares dos cursos anuais e semestrais.", "type": "iniciofim", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-04", "endDate": "2027-12-12", "title": "Festival de Extensão e Cultura da UFPR — FECult", "desc": "Período provável, em Paranaguá (PR).", "type": "evento", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-06", "endDate": "2027-12-11", "title": "Exames finais do 2º semestre", "desc": "Para disciplinas e unidades curriculares semestrais dos cursos anuais e semestrais.", "type": "exames", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-06", "endDate": "2028-01-22", "title": "Período Especial 2027/2 — cancelamento de matrícula", "desc": "", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2027-12-06", "endDate": "2028-02-12", "title": "Período Especial 2027/2 — aulas", "desc": "", "type": "iniciofim", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-11", "title": "Último dia letivo do 2º semestre do curso Técnico em Petróleo e Gás", "desc": "Curso integrado ao Ensino Médio.", "type": "iniciofim", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-14", "title": "Feriado em Jandaia do Sul", "desc": "Aniversário do município.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-20", "title": "Feriado em Pontal do Paraná", "desc": "Aniversário do município.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-23", "title": "Prazo final para oferta de disciplinas semestrais de 2028/1", "desc": "Pelas coordenações, com encaminhamento aos departamentos ou unidades administrativas.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-12-25", "title": "Natal", "desc": "Feriado.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2027-12-30", "title": "Prazo final para cadastrar docentes e ajustar a oferta de 2028/1", "desc": "Os departamentos ou unidades administrativas tramitam as disciplinas e unidades curriculares ofertadas.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2027-12-30", "title": "Prazo final para solicitar segunda avaliação final das disciplinas anuais de 2027", "desc": "Protocolar o pedido nos departamentos.", "type": "exames", "semester": 2, "target": "aluno"},
+      {"date": "2027-12-31", "title": "Prazo final para lançar a creditação das horas de extensão", "desc": "Pelos docentes, para consolidar turmas semestrais de 2027/2.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-12-31", "title": "Prazo final para lançar atividades formativas no histórico escolar", "desc": "Para discentes que integralizaram todas as disciplinas da matriz curricular em 2027/2.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2027-12-31", "title": "Prazo final para lançar notas, conceitos e frequências", "desc": "No SIGA, para consolidar as turmas semestrais de 2027/2.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2028-01-01", "title": "Confraternização Universal", "desc": "Feriado.", "type": "feriado", "semester": 2, "target": "ambos"},
+      {"date": "2028-01-07", "title": "Segunda avaliação final das disciplinas anuais de 2027", "desc": "Prazo final para realização.", "type": "exames", "semester": 2, "target": "ambos"},
+      {"date": "2028-01-10", "endDate": "2028-03-03", "title": "Solicitação de destrancamento de curso para 2028/1", "desc": "Pelo discente no SIGA.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2028-01-10", "title": "Destrancamento automático de curso", "desc": "Para discentes que completaram o período integral de trancamento.", "type": "trancamento", "semester": 2, "target": "aluno"},
+      {"date": "2028-01-12", "title": "Notas, conceitos e frequências da segunda avaliação final de 2027", "desc": "Prazo final para lançamento no Portal do Professor e consolidação das turmas anuais.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2028-01-12", "title": "Disponibilização de turmas para matrícula em 2028/1", "desc": "Prazo final para as coordenações disponibilizarem disciplinas e unidades curriculares semestrais.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2028-01-13", "endDate": "2028-01-17", "title": "Efetivação do cancelamento de registro acadêmico por reprovação por frequência", "desc": "Para discentes reprovados por frequência em todas as disciplinas em que se matricularam por dois ou mais semestres consecutivos (cursos semestrais) ou por um ano letivo (cursos anuais), sem justificativa válida.", "type": "trancamento", "semester": 2, "target": "ambos"},
+      {"date": "2028-01-13", "endDate": "2028-01-17", "title": "Processamento da oferta de turmas de 2028/1", "desc": "", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2028-01-18", "endDate": "2028-01-21", "title": "Solicitação de matrícula em 2028/1", "desc": "Pelo discente no SIGA, para disciplinas e unidades curriculares semestrais.", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2028-01-24", "endDate": "2028-01-25", "title": "Processamento de matrículas", "desc": "Para veteranos, pela AGTIC.", "type": "matricula", "semester": 2, "target": "ambos"},
+      {"date": "2028-01-24", "endDate": "2028-01-28", "title": "Solicitação de exame de aproveitamento de conhecimento", "desc": "No SIGA, para disciplinas e unidades curriculares anuais e semestrais.", "type": "exames", "semester": 2, "target": "aluno"},
+      {"date": "2028-01-26", "endDate": "2028-01-27", "title": "Alteração de vagas nas turmas", "desc": "Pelas coordenações de curso.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2028-01-26", "endDate": "2028-01-27", "title": "Solicitação de ajuste de matrícula on-line", "desc": "Pelo discente no SIGA.", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2028-01-28", "title": "Processamento dos ajustes de matrícula on-line", "desc": "Para veteranos, pela AGTIC.", "type": "matricula", "semester": 2, "target": "ambos"},
+      {"date": "2028-01-31", "endDate": "2028-02-25", "title": "Solicitação de ajuste de matrícula nas coordenações", "desc": "Conforme a programação de cada coordenação de curso.", "type": "matricula", "semester": 2, "target": "aluno"},
+      {"date": "2028-01-31", "endDate": "2028-03-10", "title": "Cadastro dos ajustes de matrícula", "desc": "Pelas coordenações de curso, no SIGA.", "type": "matricula", "semester": 2, "target": "professor"},
+      {"date": "2028-01-31", "endDate": "2028-02-04", "title": "Realização dos exames de aproveitamento de conhecimento", "desc": "Para disciplinas e unidades curriculares anuais e semestrais.", "type": "exames", "semester": 2, "target": "ambos"},
+      {"date": "2028-02-07", "endDate": "2028-02-18", "title": "Registro dos resultados dos exames de aproveitamento", "desc": "Pelos departamentos, no SIGA, para disciplinas e unidades curriculares anuais e semestrais.", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2028-02-07", "endDate": "2028-02-18", "title": "Período Especial 2027/2 — lançamento de notas", "desc": "", "type": "nota", "semester": 2, "target": "professor"},
+      {"date": "2028-02-14", "title": "Provável início do período letivo de 2028/1", "desc": "Inclui estágio curricular.", "type": "iniciofim", "semester": 2, "target": "ambos"},
+      {"date": "2028-02-28", "endDate": "2028-02-29", "title": "Carnaval", "desc": "Feriado.", "type": "feriado", "semester": 2, "target": "ambos"}
+    ];
+
+    const iconPaths = {
+      landmark: '<path d="m3 9 9-5 9 5M3 21h18M5 10h14M7 10v7m5-7v7m5-7v7M5 18h14"/>',
+      moon: '<path d="M20.9 13.3a9 9 0 0 1-10.2-10.2 9 9 0 1 0 10.2 10.2Z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8m-8 4h6"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/>',
+      search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+      close: '<path d="m6 6 12 12M18 6 6 18"/>',
+      chevron: '<path d="m6 9 6 6 6-6"/>',
+      down: '<path d="M12 4v15m-5-5 5 5 5-5"/>',
+      flag: '<path d="M4 22V4m0 1c4-4 7 3 11 0l3-2v13l-3 2c-4 3-7-4-11 0"/>',
+      exam: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6m-11 7 2 2 4-4"/>',
+      clipboard: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2m0 10 3 3 5-5"/>',
+      chart: '<path d="M4 19.5h16M7 16v-5m5 5V6m5 10V9"/>',
+      logout: '<path d="M10 17l5-5-5-5m5 5H3m9-8h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/>',
+      star: '<path d="M8 3v4m8-4v4M3 10h18m-9 11H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4m-4 1 1.5 3.2 3.5.5-2.5 2.5.6 3.5-3.1-1.7-3.1 1.7.6-3.5-2.5-2.5 3.5-.5Z"/>',
+      clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+    };
+
+    const categories = {
+      all: { label: 'Todos' },
+      iniciofim: { label: 'Início/Fim', icon: 'flag' },
+      exames: { label: 'Exames', icon: 'exam' },
+      feriado: { label: 'Feriados', icon: 'sun' },
+      matricula: { label: 'Matrícula', icon: 'clipboard' },
+      nota: { label: 'Notas', icon: 'chart' },
+      trancamento: { label: 'Trancamento', icon: 'logout' },
+      evento: { label: 'Eventos', icon: 'star' },
+      prazo: { label: 'Prazos', icon: 'clock' }
+    };
+
+    const months = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+    const weekdays = [
+      'Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira',
+      'Quinta-feira', 'Sexta-feira', 'Sábado'
+    ];
+    const calendarYear = '2027';
+
+    const saoPauloDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' });
+    const state = { profile: 'aluno', semester: '1', type: 'all' };
+    const byId = id => document.getElementById(id);
+    const controls = document.querySelector('.controls');
+    const search = byId('search');
+    const clearSearch = byId('clear-search');
+    const chips = byId('category-chips');
+    const timeline = byId('timeline');
+    const past = byId('past');
+    const empty = byId('empty');
+    const themeToggle = byId('theme-toggle');
+    const resultsCount = byId('results-count');
+
+    function icon(name, className = '') {
+      return `<svg class="icon icon-${name} ${className}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${iconPaths[name]}</svg>`;
+    }
+
+    function escapeHTML(value) {
+      return value.replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[character]));
+    }
+
+    function normalize(value) {
+      return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+    }
+
+    function monthName(date) {
+      return months[Number(date.slice(5, 7)) - 1];
+    }
+
+    function formatDate(date) {
+      const [year, , day] = date.split('-');
+      const yearLabel = year === calendarYear ? '' : ` de ${year}`;
+      return `${Number(day)} de ${monthName(date).toLowerCase()}${yearLabel}`;
+    }
+
+    function numericDate(date) {
+      return date.split('-').reverse().join('/');
+    }
+
+    function eventCount(count) {
+      return `${count} ${count === 1 ? 'evento' : 'eventos'}`;
+    }
+
+    const indexedEvents = ufprcalEvents.map((event, id) => {
+      const dates = [event.date];
+      if (event.endDate) dates.push(event.endDate);
+      const dateWords = dates.flatMap(date => [
+        date, numericDate(date), formatDate(date), monthName(date).slice(0, 3)
+      ]);
+      return {
+        event,
+        id,
+        keywords: normalize([event.title, event.desc, categories[event.type].label, ...dateWords].join(' '))
+      };
+    }).sort((first, second) => first.event.date.localeCompare(second.event.date));
+
+    function dateBlock(date) {
+      const year = date.slice(0, 4);
+      const day = date.slice(-2);
+      const month = monthName(date).slice(0, 3).toUpperCase();
+      return `<time datetime="${date}">
+        <span class="day" aria-hidden="true">${day}</span>
+        <span class="month-abbr" aria-hidden="true">${month}</span>
+        ${year !== calendarYear ? `<span class="date-year" aria-hidden="true">${year}</span>` : ''}
+        <span class="sr-only">${formatDate(date)}</span>
+      </time>`;
+    }
+
+    function holidayTag(event) {
+      if (event.type !== 'feriado') return '';
+      const day = new Date(event.date).getUTCDay();
+      if (event.endDate) {
+        const lastDay = new Date(event.endDate).getUTCDay();
+        return `<span class="weekday">${weekdays[day]} a ${weekdays[lastDay].toLowerCase()}</span>`;
+      }
+      const weekend = day === 0 || day === 6;
+      return `<span class="weekday${weekend ? ' is-weekend' : ''}">${weekdays[day]}${weekend
+        ? ' · Fim de semana <span aria-hidden="true">😢</span>' : ''}</span>`;
+    }
+
+    function eventCard({ event, id }) {
+      const category = categories[event.type];
+      const title = escapeHTML(event.title);
+      return `<article class="event" data-type="${event.type}" aria-labelledby="event-${id}">
+        <div class="event-date">
+          ${dateBlock(event.date)}
+          ${event.endDate ? `${icon('down', 'date-arrow')}<span class="sr-only">até</span>${dateBlock(event.endDate)}` : ''}
+        </div>
+        <div class="event-content">
+          <div class="event-meta">
+            <span class="category-pill">${icon(category.icon)}${category.label}</span>
+            ${holidayTag(event)}
+          </div>
+          <h3 class="event-title" id="event-${id}">${title}</h3>
+          ${event.desc ? `<p class="event-desc">${escapeHTML(event.desc)}</p>` : ''}
+        </div>
+      </article>`;
+    }
+
+    function monthGroups(events, group) {
+      const groups = new Map();
+      for (const entry of events) {
+        const month = entry.event.date.slice(0, 7);
+        if (!groups.has(month)) groups.set(month, []);
+        groups.get(month).push(entry);
+      }
+      return Array.from(groups, ([month, entries]) => {
+        const headingId = `${group}-${month}`;
+        const year = month.slice(0, 4);
+        const yearLabel = year === calendarYear ? '' : ` de ${year}`;
+        return `<section class="month" aria-labelledby="${headingId}">
+          <h2 class="month-heading" id="${headingId}">${monthName(entries[0].event.date)}${yearLabel}
+            <span class="month-count">${eventCount(entries.length)}</span>
+          </h2>
+          <div class="month-events">${entries.map(eventCard).join('')}</div>
+        </section>`;
+      }).join('');
+    }
+
+    let renderedDate;
+
+    function renderCalendar({ filtersChanged = false } = {}) {
+      const query = normalize(search.value.trim());
+      const terms = query ? query.split(/\s+/) : [];
+      clearSearch.hidden = !search.value;
+
+      const today = saoPauloDate.format(new Date());
+      renderedDate = today;
+      const currentEvents = [];
+      const pastEvents = [];
+      for (const entry of indexedEvents) {
+        const { event, keywords } = entry;
+        if (String(event.semester) !== state.semester) continue;
+        // A visão de professor inclui os prazos dos alunos, como no calendário original.
+        if (state.profile === 'aluno' && event.target === 'professor') continue;
+        if (state.type !== 'all' && event.type !== state.type) continue;
+        if (!terms.every(term => keywords.includes(term))) continue;
+        const collection = (event.endDate || event.date) >= today ? currentEvents : pastEvents;
+        collection.push(entry);
+      }
+
+      const total = currentEvents.length + pastEvents.length;
+      const count = eventCount(total);
+      if (resultsCount.textContent !== count) resultsCount.textContent = count;
+
+      timeline.hidden = !currentEvents.length;
+      timeline.innerHTML = monthGroups(currentEvents, 'timeline');
+      past.hidden = !pastEvents.length;
+      if (filtersChanged) past.open = Boolean(query && !currentEvents.length && pastEvents.length);
+      byId('past-label').textContent = `Eventos encerrados neste semestre (${pastEvents.length})`;
+      byId('past-content').innerHTML = monthGroups(pastEvents, 'past');
+      empty.hidden = total > 0;
+    }
+
+    function refreshFilters() {
+      const scrollBack = controls.getBoundingClientRect().top <= 0;
+      const hero = controls.previousElementSibling;
+      const controlsTop = window.scrollY + hero.getBoundingClientRect().bottom
+        + parseFloat(getComputedStyle(hero).marginBottom);
+      renderCalendar({ filtersChanged: true });
+      if (scrollBack && window.scrollY > controlsTop) window.scrollTo(0, controlsTop);
+    }
+
+    function updateChipEdges() {
+      chips.parentElement.classList.toggle('can-scroll-left', chips.scrollLeft > 1);
+      chips.parentElement.classList.toggle(
+        'can-scroll-right', chips.scrollWidth - chips.clientWidth - chips.scrollLeft > 1
+      );
+    }
+
+    function updateThemeButton() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      themeToggle.setAttribute('aria-pressed', dark);
+      themeToggle.title = dark ? 'Ativar modo claro' : 'Ativar modo escuro';
+    }
+
+    document.querySelectorAll('[data-icon]').forEach(placeholder => {
+      placeholder.outerHTML = icon(placeholder.dataset.icon);
+    });
+
+    const categoryButtons = Object.entries(categories).map(([type, category]) =>
+      `<button class="chip" type="button" data-value="${type}" data-type="${type}"
+        aria-pressed="${state.type === type}">${category.label}</button>`
+    );
+    chips.innerHTML = `<div class="chip-row">${categoryButtons.slice(0, 5).join('')}</div>
+      <div class="chip-row">${categoryButtons.slice(5).join('')}</div>`;
+
+    controls.querySelectorAll('[data-control]').forEach(group => {
+      group.addEventListener('click', click => {
+        const button = click.target.closest('button[data-value]');
+        if (!button) return;
+
+        const key = group.dataset.control;
+        const value = button.dataset.value;
+        if (state[key] === value) return;
+        const previous = group.querySelector('[aria-pressed="true"]');
+        previous.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-pressed', 'true');
+        state[key] = value;
+
+        if (group.classList.contains('segments')) {
+          group.dataset.selected = button === group.firstElementChild ? 'first' : 'second';
+        }
+        refreshFilters();
+      });
+    });
+
+    search.addEventListener('input', refreshFilters);
+    clearSearch.addEventListener('click', () => {
+      search.value = '';
+      search.focus({ preventScroll: true });
+      refreshFilters();
+    });
+
+    byId('reset-filters').addEventListener('click', () => {
+      search.value = '';
+      search.focus({ preventScroll: true });
+      if (state.type === 'all') refreshFilters();
+      else chips.querySelector('[data-value="all"]').click();
+      chips.scrollTo(0, 0);
+    });
+
+    themeToggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      updateThemeButton();
+      try {
+        localStorage.setItem('ufprcal-theme', root.dataset.theme);
+      } catch {
+        // A alternância continua funcionando nesta página.
+      }
+    });
+
+    const checkDate = () => {
+      if (saoPauloDate.format(new Date()) !== renderedDate) renderCalendar();
+    };
+
+    chips.addEventListener('scroll', updateChipEdges, { passive: true });
+    new ResizeObserver(updateChipEdges).observe(chips);
+    document.fonts.ready.then(updateChipEdges);
+    document.addEventListener('visibilitychange', checkDate);
+    setInterval(checkDate, 30_000);
+    updateThemeButton();
+    renderCalendar();
+    updateChipEdges();
+  </script>
+</body>
+</html>
