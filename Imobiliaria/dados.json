@@ -1,7 +1,7 @@
 {
   "ok": true,
   "repository": "Dougfisica/dougfisica.github.io",
-  "generated_at": "2026-12-11T05:56:19+00:00",
+  "generated_at": "2026-12-12T05:54:23+00:00",
   "first_run": false,
   "new_count": 0,
   "total_count": 4,
@@ -11,14 +11,14 @@
       "name": "Hashimoto Corretor de Imóveis",
       "ok": false,
       "count": 0,
-      "error": "Falha ao consultar https://simob.com.br/v2/imobiliaria/site/params?host=hashimotocorretordeimoveis.com.br: <urlopen error timed out>"
+      "error": "HTTP 403 ao consultar https://simob.com.br/v2/imobiliaria/site/params?host=hashimotocorretordeimoveis.com.br: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!"
     },
     {
       "id": "imobivale",
       "name": "Imobivale Imóveis",
       "ok": false,
       "count": 0,
-      "error": "Falha ao consultar https://simob.com.br/v2/imobiliaria/site/params?host=imobivaleimoveis.com.br: <urlopen error timed out>"
+      "error": "HTTP 403 ao consultar https://simob.com.br/v2/imobiliaria/site/params?host=imobivaleimoveis.com.br: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!"
     },
     {
       "id": "jol",
@@ -77,7 +77,7 @@
       "neighborhood": "Jardim Marumbi",
       "city": "Jandaia do Sul",
       "url": "https://idealimoveismga.com.br/imovel/40720005208/locacao/casa-em-jandaia-do-sul/jardim-marumbi",
-      "image_url": "https://media.sub100.com.br/imoveis/407/40720005208/40720005208am.jpg?id=20261210051841"
+      "image_url": "https://media.sub100.com.br/imoveis/407/40720005208/40720005208am.jpg?id=20261211050610"
     },
     {
       "id": "jol:4268715",
