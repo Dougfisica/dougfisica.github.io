@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de frenagem</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg-card: #fff; --bg-canvas: #0f172a;
+    --text-main: #1e293b; --text-muted: #52647b; --border-subtle: #e2e8f0;
+    --grid-line: rgba(148, 163, 184, .12); --axis-line: rgba(148, 163, 184, .45); --text-canvas: #e2e8f0;
+    --phys-pos: #38bdf8; --phys-vel: #22c55e; --phys-acc: #f97316;
+    --phys-force: #c084fc; --phys-energy-k: #facc15; --phys-energy-u: #fb7185; --phys-total: #f8fafc;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-card: #162237; --text-main: #e2e8f0; --text-muted: #b3c1d3; --border-subtle: #35455b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text-main); background: var(--bg-card); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  button, select, input { font: inherit; }
+  button, select { color: inherit; border: 1px solid var(--border-subtle); background: var(--bg-card); border-radius: 8px; padding: 8px 11px; cursor: pointer; }
+  button:hover, select:hover { border-color: #64748b; }
+  :focus-visible { outline: 2px solid #168bcc; outline-offset: 3px; }
+  button:disabled { opacity: .55; cursor: default; }
+  #play { background: #147e75; color: white; border-color: #147e75; min-width: 7rem; }
+  .panels { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); background: var(--bg-canvas); color: var(--text-canvas); }
+  figure { margin: 0; min-width: 0; }
+  figure + figure { border-left: 1px solid #334155; }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; padding: 14px 18px 0; font-size: .82rem; }
+  .legend { color: #aabbd0; font-size: .74rem; }
+  .position { color: var(--phys-pos); } .velocity { color: var(--phys-vel); } .acceleration { color: var(--phys-acc); }
+  canvas { display: block; width: 100%; height: 264px; }
+  #scene { touch-action: none; }
+  .telemetry { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; padding: 9px 16px 12px; background: var(--bg-canvas); color: var(--text-canvas); text-align: center; border-top: 1px solid #334155; }
+  .telemetry dd { margin: 0; }
+  output, .telemetry dd { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .dock { padding: 17px 19px; display: grid; gap: 15px; }
+  .transport, .presets, .layers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .transport label { display: flex; align-items: center; gap: 7px; }
+  .params { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .params label { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; align-items: center; font-size: .85rem; }
+  .params input { grid-column: 1 / -1; width: 100%; margin: 3px 0; }
+  #speed { accent-color: #18a94e; } #brake { accent-color: #ea6816; } #crossing { accent-color: #1599d8; }
+  .layers label { display: inline-flex; gap: 5px; align-items: center; font-size: .82rem; }
+  .note { margin: 0; font-size: .8rem; color: var(--text-muted); }
+  @media (max-width: 799px) {
+    .panels, .params { grid-template-columns: 1fr; }
+    .params { gap: 9px; }
+    figure + figure { border-left: 0; border-top: 1px solid #334155; }
+    #scene { height: 320px; } #graph { height: 200px; }
+    .telemetry { padding-inline: 5px; font-size: .77rem; }
+  }
+</style>
+</head>
+<body>
+<div id="lab" tabindex="0" aria-label="Laboratório de frenagem">
+  <div class="panels">
+    <figure>
+      <figcaption><strong>Pista de frenagem</strong><span class="legend">Arraste a faixa para mudar sua posição</span></figcaption>
+      <canvas id="scene" aria-label="Pista com ciclista, faixa e vetores de velocidade e aceleração. Use o controle Posição da faixa para mover a faixa pelo teclado."></canvas>
+    </figure>
+    <figure>
+      <figcaption><strong>Velocidade × tempo</strong><span class="legend"><span class="velocity">● v(t)</span> · pontilhado: previsão</span></figcaption>
+      <canvas id="graph" aria-label="Gráfico da velocidade em função do tempo com posição atual e previsão."></canvas>
+    </figure>
+  </div>
+  <dl class="telemetry">
+    <div><dt>Tempo</dt><dd id="read-t">0,00 s</dd></div>
+    <div class="position"><dt>Posição</dt><dd id="read-x">0,00 m</dd></div>
+    <div class="velocity"><dt>Velocidade</dt><dd id="read-v">8,00 m/s</dd></div>
+    <div class="acceleration"><dt>Aceleração</dt><dd id="read-a">−2,00 m/s²</dd></div>
+  </dl>
+  <div class="dock">
+    <div class="transport">
+      <button id="play" type="button" aria-keyshortcuts="Space">▶ Iniciar</button>
+      <button id="reset" type="button" aria-keyshortcuts="R">Reiniciar</button>
+      <button id="step" type="button">+0,1 s</button>
+      <label>Ritmo <select id="rate"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+    </div>
+    <div class="params">
+      <label>Velocidade inicial (v₀) <output id="value-speed" for="speed">8,0 m/s</output><input id="speed" type="range" min="0" max="16" step=".5" value="8"></label>
+      <label>Desaceleração (b) <output id="value-brake" for="brake">2,00 m/s²</output><input id="brake" type="range" min="0" max="6" step=".25" value="2"></label>
+      <label>Posição da faixa (d) <output id="value-crossing" for="crossing">14,0 m</output><input id="crossing" type="range" min="4" max="40" step=".5" value="14"></label>
+    </div>
+    <div class="presets" aria-label="Cenários">
+      <button type="button" data-preset="base">Cenário inicial</button>
+      <button type="button" data-preset="strong">Freio mais forte</button>
+      <button type="button" data-preset="coast">Sem frenagem</button>
+      <button type="button" data-preset="fast">Dobrar v₀</button>
+    </div>
+    <div class="layers">
+      <label><input id="vectors" type="checkbox" checked> Vetores</label>
+      <label><input id="trail" type="checkbox" checked> Posições a cada 0,5 s</label>
+      <label><input id="grid" type="checkbox" checked> Grade</label>
+    </div>
+    <p id="status" class="note" aria-live="polite">Pronto para iniciar. Atalhos no laboratório com foco: Espaço inicia ou pausa e R reinicia.</p>
+  </div>
+</div>
+<script>
+'use strict';
+
+// 1. CONFIG & STATE — valores em SI e referências de interface
+const FIXED_DT = 1 / 240;
+const RUN_TIME = 12;
+const MAX_SPEED = 16;
+const presets = {
+  base: [8, 2, 14], strong: [8, 4, 14], coast: [8, 0, 14], fast: [16, 2, 14],
+  extra: [6, 1.5, 10]
+};
+const byId = id => document.getElementById(id);
+const params = ['speed', 'brake', 'crossing'].map(byId);
+const controls = Object.fromEntries(
+  ['play', 'reset', 'step', 'rate', 'vectors', 'trail', 'grid', 'status'].map(id => [id, byId(id)])
+);
+const readings = ['t', 'x', 'v', 'a'].map(key => byId('read-' + key));
+const format = decimals => new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: decimals, maximumFractionDigits: decimals
+}).format;
+const one = format(1);
+const two = format(2);
+const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
+const state = {
+  t: 0, x: 0, v: 8, v0: 8, b: 2, d: 14, running: false, ended: false,
+  stopTime: 4, duration: 4, maxX: 24, nextMark: .5, dirty: true
+};
+const trail = new Float64Array(32);
+let marks = 0;
+let accumulator = 0;
+let lastFrame;
+let drag = null;
+const colors = Object.fromEntries(
+  ['bg-canvas', 'grid-line', 'axis-line', 'text-canvas', 'phys-pos', 'phys-vel', 'phys-acc'].map(name =>
+    [name, getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim()])
+);
+
+// 2. PHYSICS ENGINE — x′ = v e v′ = −b. RK4 com subpasso fixo.
+function stepPhysics(dt) {
+  if (state.ended) return;
+  const terminalTime = state.duration;
+  const h = Math.min(dt, terminalTime - state.t);
+  const acceleration = -state.b;
+  const k1 = state.v;
+  const k2 = state.v + acceleration * h / 2;
+  const k3 = k2;
+  const k4 = state.v + acceleration * h;
+  state.x += h * (k1 + 2 * k2 + 2 * k3 + k4) / 6;
+  state.v = Math.max(0, state.v + acceleration * h);
+  state.t += h;
+  if (state.t + 1e-9 >= state.nextMark) {
+    trail[marks % trail.length] = state.x;
+    marks++;
+    state.nextMark += .5;
+  }
+  if (state.t + 1e-9 >= terminalTime) {
+    state.t = terminalTime;
+    if (state.stopTime <= RUN_TIME) state.v = 0;
+    state.ended = true;
+    state.running = false;
+    updateTransport();
+    controls.status.textContent = state.v === 0
+      ? 'Parada em ' + two(state.x) + ' m.'
+      : 'Fim da janela de observação em ' + RUN_TIME + ' s. A bicicleta segue em movimento.';
+  }
+  state.dirty = true;
+}
+
+function resetMotion(continueRunning = false) {
+  [state.v0, state.b, state.d] = params.map(input => Number(input.value));
+  state.stopTime = state.v0 === 0 ? 0 : state.b > 0 ? state.v0 / state.b : Infinity;
+  state.duration = Math.min(RUN_TIME, state.stopTime);
+  const travel = state.v0 * state.duration - state.b * state.duration ** 2 / 2;
+  state.maxX = Math.ceil(Math.max(45, travel + 5) / 5) * 5;
+  state.t = 0;
+  state.x = 0;
+  state.v = state.v0;
+  state.ended = state.duration === 0;
+  state.running = continueRunning && !state.ended;
+  state.nextMark = .5;
+  trail[0] = 0;
+  marks = 1;
+  accumulator = 0;
+  lastFrame = undefined;
+  state.dirty = true;
+  const suffixes = [' m/s', ' m/s²', ' m'];
+  params.forEach((input, index) => {
+    const formatValue = input.id === 'brake' ? two : one;
+    const value = formatValue(Number(input.value)) + suffixes[index];
+    byId('value-' + input.id).textContent = value;
+    input.setAttribute('aria-valuetext', value);
+  });
+  controls.status.textContent = state.ended ? 'A bicicleta já está parada na origem.' : 'Condições iniciais aplicadas.';
+  updateTransport();
+  sendParameters();
+}
+function sendParameters() {
+  if (parent !== window) parent.postMessage({ type: 'frenagem:parameters', v0: state.v0, b: state.b, d: state.d }, '*');
+}
+
+// 3. RENDERER — transformações cartesianas, Canvas HiDPI e telemetria
+function makeSurface(id) {
+  const canvas = byId(id);
+  return { canvas, ctx: canvas.getContext('2d'), width: 0, height: 0, dpr: 0 };
+}
+const scene = makeSurface('scene');
+const graph = makeSurface('graph');
+
+function resizeSurface(surface) {
+  const { canvas, ctx } = surface;
+  const { width, height } = canvas.getBoundingClientRect();
+  const dpr = devicePixelRatio || 1;
+  if (width === surface.width && height === surface.height && dpr === surface.dpr) return;
+  Object.assign(surface, { width, height, dpr });
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  state.dirty = true;
+}
+
+function sceneSpace() {
+  const left = 46;
+  const velocityScale = Math.min(5.5, scene.width / (4 * MAX_SPEED));
+  const rightPadding = 12 + MAX_SPEED * velocityScale;
+  const trackWidth = Math.max(1, scene.width - left - rightPadding);
+  return { left, ground: scene.height * .61, scale: trackWidth / state.maxX, velocityScale };
+}
+function worldToScreen(x, y, space = sceneSpace()) {
+  return { x: space.left + x * space.scale, y: space.ground - y * space.scale };
+}
+function screenToWorld(x, y, space = sceneSpace()) {
+  return { x: (x - space.left) / space.scale, y: (space.ground - y) / space.scale };
+}
+function line(ctx, x1, y1, x2, y2, color, width = 1) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+function dot(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function clear(surface) {
+  const { ctx, width, height } = surface;
+  ctx.fillStyle = colors['bg-canvas'];
+  ctx.fillRect(0, 0, width, height);
+  ctx.font = '12px system-ui, sans-serif';
+  ctx.fillStyle = colors['text-canvas'];
+}
+function drawVector(ctx, x, y, value, scale, color, label) {
+  if (Math.abs(value) < 1e-3) return;
+  const tip = x + value * scale;
+  const head = clamp(Math.abs(value * scale) * .35, 3, 8) * Math.sign(value);
+  ctx.save();
+  ctx.lineCap = 'round';
+  line(ctx, x, y, tip, y, color, 2.2);
+  ctx.beginPath();
+  ctx.moveTo(tip, y);
+  ctx.lineTo(tip - head, y - Math.abs(head) / 2);
+  ctx.lineTo(tip - head, y + Math.abs(head) / 2);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.textAlign = 'center';
+  ctx.fillText(label, (tip + x) / 2, y - 10);
+  ctx.restore();
+}
+
+function drawScene() {
+  const { ctx, width, height } = scene;
+  const space = sceneSpace();
+  const { ground, scale } = space;
+  if (scale <= 0) return;
+  clear(scene);
+  ctx.fillStyle = '#18263c';
+  ctx.fillRect(0, ground - 20, width, 49);
+  line(ctx, 0, ground, width, ground, colors['axis-line']);
+  const tick = state.maxX <= 35 ? 5 : state.maxX <= 85 ? 10 : 25;
+  for (let m = 0; m <= state.maxX; m += tick) {
+    const { x } = worldToScreen(m, 0, space);
+    if (controls.grid.checked) line(ctx, x, 29, x, ground + 29, colors['grid-line']);
+    line(ctx, x, ground + 29, x, ground + 35, colors['axis-line']);
+    ctx.fillStyle = '#aabbd0';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(m), x, ground + 52);
+  }
+  ctx.textAlign = 'right';
+  ctx.fillText('x (m)', width - 12, ground + 74);
+  const crossing = worldToScreen(state.d, 0, space).x;
+  ctx.save();
+  ctx.fillStyle = '#e2e8f0';
+  if (drag) {
+    ctx.shadowColor = colors['phys-pos'];
+    ctx.shadowBlur = 12;
+  }
+  for (let row = 0; row < 5; row++) ctx.fillRect(crossing - 9, ground - 17 + row * 9, 18, 4);
+  ctx.restore();
+  ctx.fillStyle = colors['phys-pos'];
+  ctx.textAlign = 'center';
+  ctx.fillText('faixa', crossing, ground - 29);
+  if (controls.trail.checked) {
+    const first = Math.max(0, marks - trail.length);
+    for (let i = first; i < marks; i++) {
+      ctx.globalAlpha = .22 + .58 * (i - first + 1) / (marks - first);
+      dot(ctx, worldToScreen(trail[i % trail.length], 0, space).x, ground + 10, 2.5, colors['phys-pos']);
+    }
+    ctx.globalAlpha = 1;
+  }
+  const point = worldToScreen(state.x, 0, space);
+  const acceleration = state.v > 0 ? -state.b : 0;
+  dot(ctx, point.x, point.y, 12, '#164864');
+  dot(ctx, point.x, point.y, 6, colors['phys-pos']);
+  if (controls.vectors.checked) {
+    drawVector(ctx, point.x, ground - 66, state.v, space.velocityScale, colors['phys-vel'], 'v');
+    drawVector(ctx, point.x, ground + 24, acceleration, 5.5, colors['phys-acc'], 'a');
+  }
+}
+
+function drawGraph() {
+  const { ctx, width, height } = graph;
+  clear(graph);
+  const left = 39, top = 36, right = width - 24, bottom = height - 39;
+  const graphX = t => left + t / RUN_TIME * (right - left);
+  const graphY = v => bottom - v / MAX_SPEED * (bottom - top);
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const v = MAX_SPEED * i / 4;
+    const y = graphY(v);
+    if (controls.grid.checked) line(ctx, left, y, right, y, colors['grid-line']);
+    ctx.fillStyle = '#aabbd0';
+    ctx.fillText(String(v), left - 8, y + 4);
+  }
+  ctx.textAlign = 'center';
+  for (let t = 0; t <= RUN_TIME; t += 2) {
+    const x = graphX(t);
+    if (controls.grid.checked) line(ctx, x, top, x, bottom, colors['grid-line']);
+    ctx.fillStyle = '#aabbd0';
+    ctx.fillText(String(t), x, bottom + 17);
+  }
+  line(ctx, left, top, left, bottom, colors['axis-line']);
+  line(ctx, left, bottom, right, bottom, colors['axis-line']);
+  ctx.fillText('v (m/s)', left, 18);
+  ctx.textAlign = 'right';
+  ctx.fillText('t (s)', right + 7, height - 6);
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  line(ctx, left, graphY(state.v0), graphX(state.duration), graphY(Math.max(0, state.v0 - state.b * state.duration)), colors['phys-vel'], 1.4);
+  if (state.duration < RUN_TIME) line(ctx, graphX(state.duration), bottom, right, bottom, colors['phys-vel'], 1.4);
+  ctx.restore();
+  const x = graphX(state.t), y = graphY(state.v);
+  ctx.fillStyle = 'rgba(34, 197, 94, .15)';
+  ctx.beginPath();
+  ctx.moveTo(left, bottom);
+  ctx.lineTo(left, graphY(state.v0));
+  ctx.lineTo(x, y);
+  ctx.lineTo(x, bottom);
+  ctx.fill();
+  line(ctx, left, graphY(state.v0), x, y, colors['phys-vel'], 2);
+  dot(ctx, x, y, 4, colors['phys-vel']);
+}
+
+function render() {
+  drawScene();
+  drawGraph();
+  const acceleration = state.v > 0 ? -state.b || 0 : 0;
+  const values = [state.t, state.x, state.v, acceleration];
+  const units = [' s', ' m', ' m/s', ' m/s²'];
+  readings.forEach((reading, i) => { reading.textContent = two(values[i]) + units[i]; });
+  state.dirty = false;
+}
+
+// 4. INTERACTION — manipulação direta da posição da faixa
+function pointerPosition(event) {
+  const bounds = scene.canvas.getBoundingClientRect();
+  return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+}
+function onCrossing(point) {
+  const target = worldToScreen(state.d, 0);
+  return Math.abs(point.x - target.x) < 24 && Math.abs(point.y - target.y) < 31;
+}
+scene.canvas.addEventListener('pointerdown', event => {
+  if (drag || event.button !== 0 || !onCrossing(pointerPosition(event))) return;
+  const space = sceneSpace();
+  drag = { id: event.pointerId, space, offset: state.d - screenToWorld(pointerPosition(event).x, 0, space).x };
+  scene.canvas.setPointerCapture(event.pointerId);
+  scene.canvas.style.cursor = 'grabbing';
+  state.dirty = true;
+});
+scene.canvas.addEventListener('pointermove', event => {
+  const point = pointerPosition(event);
+  if (!drag) {
+    scene.canvas.style.cursor = onCrossing(point) ? 'grab' : '';
+    return;
+  }
+  if (drag.id !== event.pointerId) return;
+  const distance = screenToWorld(point.x, point.y, drag.space).x + drag.offset;
+  const value = String(clamp(Math.round(distance * 2) / 2, 4, 40));
+  if (params[2].value !== value) updateCrossing(Number(value));
+});
+function updateCrossing(distance) {
+  // A faixa é uma referência espacial. Seu deslocamento preserva a corrida atual.
+  state.d = distance;
+  params[2].value = String(distance);
+  const label = one(distance) + ' m';
+  byId('value-crossing').textContent = label;
+  params[2].setAttribute('aria-valuetext', label);
+  sendParameters();
+  state.dirty = true;
+}
+function finishDrag(event) {
+  if (!drag || drag.id !== event.pointerId) return;
+  drag = null;
+  lastFrame = undefined;
+  scene.canvas.style.cursor = '';
+  state.dirty = true;
+}
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) scene.canvas.addEventListener(name, finishDrag);
+
+// 5. UI & LOOP — controles, sincronização com o capítulo e relógio fixo
+function updateTransport() {
+  controls.play.textContent = state.running ? '⏸ Pausar' : state.ended && state.v0 > 0 ? '▶ Repetir' : '▶ Iniciar';
+  controls.play.disabled = state.v0 === 0;
+  controls.step.disabled = state.running || state.ended;
+}
+function togglePlay() {
+  if (state.v0 === 0) return;
+  if (state.ended) resetMotion();
+  state.running = !state.running;
+  lastFrame = undefined;
+  controls.status.textContent = state.running ? 'Em movimento.' : 'Simulação pausada.';
+  updateTransport();
+}
+function applyPreset(name) {
+  if (!Object.hasOwn(presets, name)) return;
+  params.forEach((input, index) => { input.value = presets[name][index]; });
+  resetMotion();
+}
+controls.play.addEventListener('click', togglePlay);
+controls.reset.addEventListener('click', () => resetMotion());
+controls.step.addEventListener('click', () => {
+  if (state.running || state.ended) return;
+  for (let i = 0; i < 24 && !state.ended; i++) stepPhysics(FIXED_DT);
+});
+for (const input of params.slice(0, 2)) input.addEventListener('input', () => resetMotion(state.running));
+params[2].addEventListener('input', () => updateCrossing(Number(params[2].value)));
+for (const key of ['vectors', 'trail', 'grid']) controls[key].addEventListener('change', () => { state.dirty = true; });
+for (const button of document.querySelectorAll('[data-preset]')) {
+  button.addEventListener('click', () => applyPreset(button.dataset.preset));
+}
+document.addEventListener('keydown', event => {
+  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key.toLowerCase() === 'r') resetMotion();
+  if (event.code === 'Space' && !event.target.closest('button,input,select,a')) {
+    event.preventDefault();
+    togglePlay();
+  }
+});
+
+window.addEventListener('message', event => {
+  if (parent === window || event.source !== parent) return;
+  if (event.data?.type === 'frenagem:preset') applyPreset(event.data.name);
+  if (event.data?.type === 'frenagem:theme') document.documentElement.dataset.theme = event.data.theme === 'dark' ? 'dark' : 'light';
+  if (event.data?.type === 'frenagem:set-parameter') {
+    const { parameter, value } = event.data;
+    const input = params.slice(0, 2).find(control => control.id === parameter);
+    if (!input || !Number.isFinite(value)) return;
+    input.value = String(value);
+    resetMotion(state.running);
+  }
+});
+const observer = new ResizeObserver(() => {
+  resizeSurface(scene);
+  resizeSurface(graph);
+  if (parent !== window) parent.postMessage({ type: 'frenagem:height', height: Math.ceil(byId('lab').getBoundingClientRect().height) }, '*');
+});
+observer.observe(byId('lab'));
+observer.observe(scene.canvas);
+observer.observe(graph.canvas);
+function loop(now) {
+  const frameDt = lastFrame === undefined ? 0 : Math.min((now - lastFrame) / 1000, .05);
+  lastFrame = now;
+  if (state.running && !drag) {
+    accumulator += frameDt * Number(controls.rate.value);
+    while (accumulator >= FIXED_DT && state.running) {
+      stepPhysics(FIXED_DT);
+      accumulator -= FIXED_DT;
+    }
+  }
+  if (scene.dpr !== devicePixelRatio) {
+    resizeSurface(scene);
+    resizeSurface(graph);
+  }
+  if (state.dirty) render();
+  requestAnimationFrame(loop);
+}
+resetMotion();
+controls.status.textContent = 'Pronto para iniciar. Com foco no laboratório, Espaço inicia ou pausa e R reinicia.';
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
