@@ -1,10 +1,10 @@
 {
   "ok": true,
   "repository": "Dougfisica/dougfisica.github.io",
-  "generated_at": "2026-12-20T17:22:05+00:00",
+  "generated_at": "2026-12-21T21:06:25+00:00",
   "first_run": false,
   "new_count": 0,
-  "total_count": 4,
+  "total_count": 3,
   "sources": [
     {
       "id": "hashimoto",
@@ -30,9 +30,9 @@
     {
       "id": "ideal",
       "name": "Ideal Maringá Imóveis",
-      "ok": true,
-      "count": 1,
-      "error": null
+      "ok": false,
+      "count": 0,
+      "error": "HTTP 403 ao consultar https://idealimoveismga.com.br/imoveis/locacao/residenciais/23-jandaia-do-sul-pr: <!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n<html><head>\n<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n<hr>\n<address>Apache/2.4.41 (Ubuntu) Server at idealimoveismga.com.br Port 443</address>\n</body></html>\n"
     }
   ],
   "new_houses": [],
@@ -64,20 +64,6 @@
       "city": "Jandaia do Sul",
       "url": "https://www.jolnegociosimobiliarios.com.br/imovel/4276738/casa-locacao-jandaia-do-sul-pr-centro",
       "image_url": "https://www.jolnegociosimobiliarios.com.br/imagens/imoveis/202606291040371636.jpeg"
-    },
-    {
-      "id": "ideal:40720005208",
-      "source": "ideal",
-      "source_name": "Ideal Maringá Imóveis",
-      "code": "40720005208",
-      "category": "Casa",
-      "price": "2500",
-      "price_formatted": "R$ 2.500,00",
-      "address": "",
-      "neighborhood": "Jardim Marumbi",
-      "city": "Jandaia do Sul",
-      "url": "https://idealimoveismga.com.br/imovel/40720005208/locacao/casa-em-jandaia-do-sul/jardim-marumbi",
-      "image_url": "https://media.sub100.com.br/imoveis/407/40720005208/40720005208am.jpg?id=20261220051710"
     },
     {
       "id": "jol:4268715",

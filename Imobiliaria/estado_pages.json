@@ -22,13 +22,13 @@
     "jol:4276738",
     "jol:4387055"
   ],
-  "last_checked_at": "2026-12-20T17:22:05+00:00",
+  "last_checked_at": "2026-12-21T21:06:25+00:00",
   "source_counts": {
-    "jol": 3,
-    "ideal": 1
+    "jol": 3
   },
   "source_errors": {
     "hashimoto": "HTTP 403 ao consultar https://simob.com.br/v2/imobiliaria/site/params?host=hashimotocorretordeimoveis.com.br: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!",
-    "imobivale": "HTTP 403 ao consultar https://simob.com.br/v2/imobiliaria/site/params?host=imobivaleimoveis.com.br: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!"
+    "imobivale": "HTTP 403 ao consultar https://simob.com.br/v2/imobiliaria/site/params?host=imobivaleimoveis.com.br: <!DOCTYPE html>\n<!--[if lt IE 7]> <html class=\"no-js ie6 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 7]>    <html class=\"no-js ie7 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if IE 8]>    <html class=\"no-js ie8 oldie\" lang=\"en-US\"> <![endif]-->\n<!--[if gt IE 8]><!--> <html class=\"no-js\" lang=\"en-US\"> <!",
+    "ideal": "HTTP 403 ao consultar https://idealimoveismga.com.br/imoveis/locacao/residenciais/23-jandaia-do-sul-pr: <!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n<html><head>\n<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n<hr>\n<address>Apache/2.4.41 (Ubuntu) Server at idealimoveismga.com.br Port 443</address>\n</body></html>\n"
   }
 }
