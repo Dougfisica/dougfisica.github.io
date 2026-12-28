@@ -1,7 +1,7 @@
 {
   "ok": true,
   "repository": "Dougfisica/dougfisica.github.io",
-  "generated_at": "2026-12-27T18:05:47+00:00",
+  "generated_at": "2026-12-28T22:33:49+00:00",
   "first_run": false,
   "new_count": 0,
   "total_count": 3,
@@ -32,7 +32,7 @@
       "name": "Ideal Maringá Imóveis",
       "ok": false,
       "count": 0,
-      "error": "Falha ao consultar https://idealimoveismga.com.br/imoveis/locacao/residenciais/23-jandaia-do-sul-pr: <urlopen error [Errno 111] Connection refused>"
+      "error": "HTTP 403 ao consultar https://idealimoveismga.com.br/imoveis/locacao/residenciais/23-jandaia-do-sul-pr: <!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n<html><head>\n<title>403 Forbidden</title>\n</head><body>\n<h1>Forbidden</h1>\n<p>You don't have permission to access this resource.</p>\n<hr>\n<address>Apache/2.4.41 (Ubuntu) Server at idealimoveismga.com.br Port 443</address>\n</body></html>\n"
     }
   ],
   "new_houses": [],
